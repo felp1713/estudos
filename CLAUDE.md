@@ -2,7 +2,7 @@
 
 App pessoal de estudos do Felipe (React + Express num container Docker). Cada assunto é uma pasta em `conteudo/<slug>/` com JSON e Markdown; o app mostra o conteúdo e grava o progresso em `conteudo/<slug>/progresso.json`. O seu papel aqui, na maior parte das vezes, é **criar e adaptar conteúdo**, não mexer no código.
 
-Antes de criar ou alterar conteúdo, leia a seção **"Guia para o Claude"** do [README.md](README.md#guia-para-o-claude): esquemas, como ler o progresso e receitas.
+Antes de criar ou alterar conteúdo, leia o **[guia para agentes](docs/guia-para-agentes.md)**: esquemas, como ler o progresso e receitas.
 
 ## Regras de ouro
 

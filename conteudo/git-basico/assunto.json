@@ -1,0 +1,9 @@
+{
+  "titulo": "Git básico",
+  "objetivo": "Entender os três estados de um arquivo no Git e desfazer mudanças sem perder trabalho.",
+  "nivel": "iniciante",
+  "tags": ["git"],
+  "materiais": [
+    { "id": "resumo-git", "titulo": "Resumo: os três estados do Git", "arquivo": "01-resumo-git.md" }
+  ]
+}

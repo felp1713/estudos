@@ -1,0 +1,40 @@
+{
+  "modulos": [
+    {
+      "id": "m1",
+      "titulo": "Os três estados",
+      "resultado": "Dizer em que estado um arquivo está olhando o git status.",
+      "dia": 1,
+      "duracaoMin": 30,
+      "licoes": [
+        {
+          "titulo": "Resumo: os três estados do Git",
+          "fonte": "Material local",
+          "duracaoMin": 10,
+          "material": "resumo-git"
+        },
+        {
+          "titulo": "Pro Git, 2.2: Gravando alterações",
+          "fonte": "git-scm.com",
+          "autor": "Scott Chacon e Ben Straub",
+          "url": "https://git-scm.com/book/pt-br/v2/Fundamentos-do-Git-Gravando-Altera%C3%A7%C3%B5es-no-Reposit%C3%B3rio",
+          "duracaoMin": 20,
+          "estimado": true,
+          "porque": "É o livro oficial do Git, em português.",
+          "pularSe": "Você já usa git add e git commit todo dia."
+        }
+      ],
+      "praticaMd": "Crie um repositório vazio, edite um arquivo e rode `git status` depois de cada passo.",
+      "checkpointMd": "Depois de `git add a.txt` e de editar `a.txt` de novo, o que o `git status` mostra?"
+    },
+    {
+      "id": "m2",
+      "titulo": "Desfazendo mudanças",
+      "resultado": "Escolher entre git restore e git restore --staged sem perder trabalho.",
+      "dia": 2,
+      "duracaoMin": 20,
+      "praticaMd": "Prepare um arquivo, tire da área de preparação e descarte a edição, nessa ordem.",
+      "checkpointMd": "Qual comando tira um arquivo da área de preparação **sem** perder a edição?"
+    }
+  ]
+}

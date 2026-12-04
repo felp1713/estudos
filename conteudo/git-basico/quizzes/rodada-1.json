@@ -1,0 +1,26 @@
+{
+  "titulo": "Rodada 1",
+  "modulo": "m1",
+  "questoes": [
+    {
+      "id": "ex-q1",
+      "tipo": "multipla",
+      "enunciadoMd": "Qual comando leva um arquivo modificado para a área de preparação?",
+      "opcoes": ["`git commit`", "`git add`", "`git push`"],
+      "correta": 1,
+      "respostaMd": "`git add`",
+      "explicacaoMd": "`git add` prepara; `git commit` grava o que já está preparado.",
+      "revisar": "m1",
+      "tags": ["git"]
+    },
+    {
+      "id": "ex-q2",
+      "tipo": "aberta",
+      "enunciadoMd": "O que acontece aqui?\n\n```bash\necho oi > a.txt\ngit add a.txt\necho tchau >> a.txt\ngit commit -m \"a\"\n```",
+      "respostaMd": "O commit grava só `oi`. A linha `tchau` continua modificada, fora do commit.",
+      "explicacaoMd": "O commit leva o que estava **preparado** no momento do `git add`, não o arquivo atual.",
+      "revisar": "m1",
+      "tags": ["git"]
+    }
+  ]
+}

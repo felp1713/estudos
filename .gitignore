@@ -2,3 +2,10 @@ node_modules
 dist
 *.tmp
 .superpowers/
+
+# Conteúdo pessoal: só os assuntos de exemplo vão para o repositório público.
+conteudo/*
+!conteudo/.gitkeep
+!conteudo/_exemplo/
+!conteudo/git-basico/
+conteudo/**/progresso.json

@@ -1,0 +1,14 @@
+{
+  "desafios": [
+    {
+      "id": "ex-d-historico",
+      "titulo": "Histórico limpo",
+      "dificuldade": "facil",
+      "tempoMin": 10,
+      "enunciadoMd": "Num repositório de teste, faça 3 commits e mostre o histórico em uma linha por commit.",
+      "exemplosMd": "```bash\n$ git log --oneline\n3c1d2e9 terceiro\n8a7b6c5 segundo\n1f2e3d4 primeiro\n```",
+      "dicaMd": "Procure a opção de formato curto do `git log`.",
+      "solucaoMd": "```bash\ngit log --oneline\n```"
+    }
+  ]
+}

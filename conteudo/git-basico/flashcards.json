@@ -1,0 +1,7 @@
+{
+  "cartoes": [
+    { "id": "ex-fc-estados", "frente": "Os três estados de um arquivo no Git", "verso": "Modificado, preparado (staged) e commitado.", "modulo": "m1" },
+    { "id": "ex-fc-restore", "frente": "`git restore arquivo`", "verso": "Descarta mudanças **não preparadas**. Não tem volta.", "modulo": "m2" },
+    { "id": "ex-fc-restore-staged", "frente": "`git restore --staged arquivo`", "verso": "Tira da área de preparação e mantém a edição.", "modulo": "m2" }
+  ]
+}
