@@ -4,6 +4,8 @@ App pessoal e visual de estudos. **Quem escreve o conteúdo é um agente de IA**
 
 > ⚠️ **Projeto pessoal, feito para uso próprio.** Ele roda só no meu computador, para um único usuário, e foi construído rápido para resolver um problema específico: estudar para entrevistas técnicas e assuntos novos. Por isso **não tem autenticação, não trata segurança e não tem cobertura de testes completa**. Ele não é um exemplo de como eu estruturaria um produto em produção. As [limitações](#limitações-e-como-evoluir) estão documentadas no fim, junto com o que eu faria para resolver cada uma.
 
+![Trilha de um assunto, com módulos em linha do tempo](docs/imagens/trilha.png)
+
 ---
 
 ## Sumário
@@ -74,6 +76,25 @@ Também tem:
 - **Atualização ao vivo** quando o conteúdo muda no disco.
 - **Validação do conteúdo.** Um arquivo com erro aparece como aviso vermelho (arquivo + campo + mensagem) e não derruba o app.
 - **"Manter tela ativa"** (Screen Wake Lock API), para o screensaver ou o papel de parede animado não entrar em modo de inatividade enquanto você lê. Funciona no Chrome/Edge, com a aba visível.
+
+### Telas
+
+As telas abaixo mostram o assunto de exemplo `git-basico` com um pouco de progresso simulado.
+
+| Início | Trilha (tema escuro) |
+|---|---|
+| ![Início com a lista de assuntos](docs/imagens/inicio.png) | ![Trilha no tema escuro](docs/imagens/trilha-escuro.png) |
+| **Materiais** | **Quiz** |
+| ![Leitor de Markdown com índice lateral](docs/imagens/material.png) | ![Questão de múltipla escolha](docs/imagens/quiz.png) |
+| **Cartões** | **Desafios** |
+| ![Flashcard virado](docs/imagens/cartoes.png) | ![Desafio com cronômetro e notas](docs/imagens/desafios.png) |
+
+<details>
+<summary><strong>Revisão espaçada</strong> (itens de hoje e agenda dos próximos 30 dias)</summary>
+
+![Revisão espaçada com agenda](docs/imagens/revisao.png)
+
+</details>
 
 O repositório vem com dois assuntos:
 - `git-basico`: uma trilha pequena de Git, que aparece no Início.
