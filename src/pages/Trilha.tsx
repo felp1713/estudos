@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router";
 import { Check, ChevronDown, ExternalLink, FileText } from "lucide-react";
 import type { Licao, Modulo } from "../../shared/schemas";
 import { hojeLocal } from "../../shared/revisao";
@@ -90,7 +90,7 @@ function ItemModulo({
   const tempo = duracao(m.duracaoMin);
   const rotuloDia = m.dia !== undefined ? `Dia ${m.dia}` : `Módulo ${indice + 1}`;
   return (
-    <li className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4" id={`modulo-${m.id}`}>
+    <li className="relative grid scroll-mt-20 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4" id={`modulo-${m.id}`}>
       {/* Espinha da linha do tempo */}
       {!ultimo && (
         <span aria-hidden className={`absolute left-[1.25rem] top-10 bottom-0 w-px -translate-x-1/2 ${feito ? "bg-ok" : "bg-linha-forte"}`} />
@@ -178,8 +178,16 @@ function ItemModulo({
 
 export default function Trilha({ a, ctx }: PropsAba) {
   const modulos = a.trilha?.modulos ?? [];
-  const primeiroAberto = modulos.find((m) => !a.progresso.modulos[m.id]?.concluido)?.id;
+  const { hash } = useLocation();
+  const doHash = hash.startsWith("#modulo-") ? decodeURIComponent(hash.slice("#modulo-".length)) : undefined;
+  const primeiroAberto = doHash ?? modulos.find((m) => !a.progresso.modulos[m.id]?.concluido)?.id;
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set(primeiroAberto ? [primeiroAberto] : []));
+
+  useEffect(() => {
+    if (!doHash) return;
+    setAbertos((s) => new Set(s).add(doHash));
+    document.getElementById(`modulo-${doHash}`)?.scrollIntoView({ block: "start" });
+  }, [doHash]);
 
   const alternarAberto = (id: string) =>
     setAbertos((s) => {
