@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - "${PORTA:-3000}:3000"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    environment:
+      TZ: America/Sao_Paulo
+      CHOKIDAR_USEPOLLING: "true"
+volumes:
+  node_modules:
