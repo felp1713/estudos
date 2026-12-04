@@ -2,11 +2,68 @@ import express from "express";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createServer as createViteServer } from "vite";
+import { carregarAssunto, lerMaterial, listarAssuntos, listarSlugs, slugValido } from "./conteudo";
+import { ErroAssuntoInexistente, ErroProgressoBloqueado, ErroProgressoInvalido, gravarProgresso } from "./progresso";
 
 const PORTA = 3000;
+const RAIZ = path.resolve("conteudo");
+
+async function assuntoExiste(slug: string): Promise<boolean> {
+  return slugValido(slug) && (await listarSlugs(RAIZ, true)).includes(slug);
+}
+
+export function criarApi() {
+  const api = express.Router();
+  api.use(express.json({ limit: "10mb" }));
+
+  api.get("/assuntos", async (_req, res) => {
+    res.json(await listarAssuntos(RAIZ));
+  });
+
+  api.get("/assuntos/:slug", async (req, res) => {
+    if (!(await assuntoExiste(req.params.slug))) {
+      res.status(404).json({ erro: "assunto não encontrado" });
+      return;
+    }
+    res.json(await carregarAssunto(RAIZ, req.params.slug));
+  });
+
+  api.get("/assuntos/:slug/materiais/:id", async (req, res) => {
+    const md = await lerMaterial(RAIZ, req.params.slug, req.params.id);
+    if (md === null) {
+      res.status(404).json({ erro: "material não encontrado" });
+      return;
+    }
+    res.type("text/markdown; charset=utf-8").send(md);
+  });
+
+  api.put("/assuntos/:slug/progresso", async (req, res) => {
+    try {
+      await gravarProgresso(RAIZ, req.params.slug, req.body);
+      res.status(204).end();
+    } catch (e) {
+      const msg = (e as Error).message;
+      if (e instanceof ErroProgressoBloqueado) res.status(409).json({ erro: msg });
+      else if (e instanceof ErroProgressoInvalido) res.status(400).json({ erro: msg });
+      else if (e instanceof ErroAssuntoInexistente) res.status(404).json({ erro: msg });
+      else {
+        console.error(e);
+        res.status(500).json({ erro: msg });
+      }
+    }
+  });
+
+  api.use((_req, res) => {
+    res.status(404).json({ erro: "rota não encontrada" });
+  });
+
+  return api;
+}
 
 async function iniciar() {
   const app = express();
+  app.use("/api", criarApi());
+
   const vite = await createViteServer({
     server: { middlewareMode: true },
     appType: "custom",
