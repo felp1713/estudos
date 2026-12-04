@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AssuntoCarregado, ResumoAssunto } from "../shared/api";
 import type { Progresso } from "../shared/schemas";
+import { criarSincronizador } from "./lib/sincronizador";
 
 /* ---------- Avisos rápidos (toasts) ---------- */
 export type Toast = { id: number; texto: string; tipo: "erro" | "ok" };
@@ -98,46 +99,15 @@ export function useAssunto(slug: string): ContextoAssunto {
   const [dados, setDados] = useState<AssuntoCarregado | null>(null);
   const [erro, setErro] = useState<string>();
   const [versao, setVersao] = useState(0);
-  const atual = useRef<AssuntoCarregado | null>(null);
-  const pendentes = useRef(0);
+  const sinc = useRef<ReturnType<typeof criarSincronizador> | null>(null);
 
-  const definir = (a: AssuntoCarregado | null) => {
-    atual.current = a;
-    setDados(a);
-  };
-
-  const carregar = useCallback(() => {
-    buscarJson<AssuntoCarregado>(`/api/assuntos/${encodeURIComponent(slug)}`)
-      .then((a) => {
-        // Enquanto há gravação em andamento, o progresso local é a verdade.
-        if (pendentes.current > 0 && atual.current) a = { ...a, progresso: atual.current.progresso };
-        definir(a);
-        setErro(undefined);
-        setVersao((v) => v + 1);
-      })
-      .catch((e: Error) => setErro(e.message));
-  }, [slug]);
-
+  // Um sincronizador por assunto: ao trocar de slug, o anterior é descartado e respostas atrasadas são ignoradas.
   useEffect(() => {
-    definir(null);
-    carregar();
-  }, [carregar]);
-  useEventosConteudo((s) => {
-    if (s === slug) carregar();
-  });
-
-  const salvar = useCallback(
-    async (p: Progresso) => {
-      const a = atual.current;
-      if (!a) return;
-      if (a.progressoBloqueado) {
-        mostrarToast("O progresso não foi salvo: progresso.json está com erro. Corrija o arquivo e recarregue.");
-        return;
-      }
-      definir({ ...a, progresso: p });
-      pendentes.current++;
-      try {
-        const r = await fetch(`/api/assuntos/${encodeURIComponent(slug)}/progresso`, {
+    const url = `/api/assuntos/${encodeURIComponent(slug)}`;
+    const s = criarSincronizador({
+      buscar: () => buscarJson<AssuntoCarregado>(url),
+      gravar: async (p) => {
+        const r = await fetch(`${url}/progresso`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(p),
@@ -146,25 +116,35 @@ export function useAssunto(slug: string): ContextoAssunto {
           const corpo = (await r.json().catch(() => ({}))) as { erro?: string };
           throw new Error(corpo.erro ?? `erro ${r.status}`);
         }
-      } catch (e) {
-        mostrarToast(`O progresso não foi salvo: ${(e as Error).message}`);
-        pendentes.current--;
-        carregar();
-        return;
-      }
-      pendentes.current--;
-    },
-    [slug, carregar],
-  );
+      },
+      aoMudar: setDados,
+      aoErro: (m) => mostrarToast(m),
+    });
+    sinc.current = s;
+    setDados(null);
+    setErro(undefined);
+    const recarregar = () =>
+      s
+        .recarregar()
+        .then(() => {
+          setErro(undefined);
+          setVersao((v) => v + 1);
+        })
+        .catch((e: Error) => setErro(e.message));
+    recarregar();
+    const ouvinte: OuvinteEvento = (alterado) => {
+      if (alterado === slug) recarregar();
+    };
+    garantirFonte();
+    ouvintesEvento.add(ouvinte);
+    return () => {
+      ouvintesEvento.delete(ouvinte);
+      s.descartar();
+    };
+  }, [slug]);
 
-  const mudar = useCallback(
-    async (f: (p: Progresso) => Progresso) => {
-      const a = atual.current;
-      if (!a) return;
-      await salvar(f(a.progresso));
-    },
-    [salvar],
-  );
+  const salvar = useCallback((p: Progresso) => sinc.current?.salvar(p) ?? Promise.resolve(), []);
+  const mudar = useCallback((f: (p: Progresso) => Progresso) => sinc.current?.mudar(f) ?? Promise.resolve(), []);
 
   return { dados, erro, versao, salvar, mudar };
 }
