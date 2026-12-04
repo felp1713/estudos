@@ -9,3 +9,6 @@ conteudo/*
 !conteudo/_exemplo/
 !conteudo/git-basico/
 conteudo/**/progresso.json
+
+# Documentos internos do processo de desenvolvimento (spec/plano)
+docs/superpowers/

@@ -17,7 +17,6 @@ App pessoal e visual de estudos. **Quem escreve o conteúdo é um agente de IA**
 - [Arquitetura](#arquitetura)
 - [Desenvolvimento](#desenvolvimento)
 - [Limitações e como evoluir](#limitações-e-como-evoluir)
-- [Documentação do processo](#documentação-do-processo)
 
 ---
 
@@ -185,9 +184,3 @@ O app foi feito para uma pessoa, uma máquina e um uso específico. Se um dia el
 | **Pequenos ajustes conhecidos** | O cronômetro do desafio perde o tempo se a aba for fechada rodando; as notas só salvam ao sair do campo; o "hoje" não vira à meia-noite com o app parado na tela | Persistir o cronômetro a cada intervalo, salvar as notas com *debounce* e recalcular a data num timer |
 | **App não executa código** | Os desafios são resolvidos no editor; o app só registra status e tempo | Rodar os testes do desafio num container isolado e mostrar o resultado na tela |
 
-## Documentação do processo
-
-O app foi desenhado e construído com agentes de IA, seguindo spec → plano → implementação. Os documentos estão em `docs/superpowers/`:
-
-- [Spec de design](docs/superpowers/specs/2026-12-03-app-estudos-design.md): intenção, objetivos, decisões e telas.
-- [Plano de implementação](docs/superpowers/plans/2026-12-03-app-estudos.md): as 12 tarefas com testes e verificações.
