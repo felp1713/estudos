@@ -1,5 +1,6 @@
 import express from "express";
 import fs from "node:fs/promises";
+import http from "node:http";
 import path from "node:path";
 import { createServer as createViteServer } from "vite";
 import { carregarAssunto, lerMaterial, listarAssuntos, listarSlugs, slugValido } from "./conteudo";
@@ -65,10 +66,12 @@ export function criarApi(eventos?: express.RequestHandler) {
 
 async function iniciar() {
   const app = express();
+  const servidor = http.createServer(app);
   app.use("/api", criarApi(iniciarEventos(RAIZ)));
 
   const vite = await createViteServer({
-    server: { middlewareMode: true },
+    // HMR pelo mesmo servidor HTTP (porta 3000), já que só ela é exposta pelo container.
+    server: { middlewareMode: true, hmr: { server: servidor } },
     appType: "custom",
   });
   app.use(vite.middlewares);
@@ -84,7 +87,7 @@ async function iniciar() {
     }
   });
 
-  app.listen(PORTA, "0.0.0.0", () => {
+  servidor.listen(PORTA, "0.0.0.0", () => {
     console.log(`Estudos rodando em http://localhost:${PORTA}`);
   });
 }

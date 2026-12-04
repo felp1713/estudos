@@ -1,1 +1,390 @@
+@import "@fontsource-variable/literata";
+@import "@fontsource-variable/literata/wght-italic.css";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
 @import "tailwindcss";
+
+/*
+  Direção: papel frio e tinta azulada. A cor aparece só para status
+  (verde = feito/acertou, vermelho = erro, âmbar = vence hoje). Todo o resto é tinta e linha.
+*/
+:root {
+  --fundo: #f3f5f8;
+  --superficie: #ffffff;
+  --afundado: #e9edf2;
+  --tinta: #18202c;
+  --tinta-2: #586273;
+  --tinta-3: #8a93a3;
+  --linha: #dfe3ea;
+  --linha-forte: #c5ccd7;
+  --ok: #23784f;
+  --ok-fundo: #e3f2ea;
+  --erro: #b83a27;
+  --erro-fundo: #fbe9e5;
+  --aviso: #8f5c0c;
+  --aviso-fundo: #fbf0d9;
+  --codigo-fundo: #eef1f5;
+  --hl-chave: #6d3b8f;
+  --hl-texto: #1f6383;
+  --hl-numero: #9b3f6c;
+  --hl-titulo: #24508f;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #12151a;
+    --superficie: #191d24;
+    --afundado: #0e1115;
+    --tinta: #e3e7ed;
+    --tinta-2: #9aa3b2;
+    --tinta-3: #6b7484;
+    --linha: #2a313c;
+    --linha-forte: #3a4350;
+    --ok: #5dc596;
+    --ok-fundo: #163024;
+    --erro: #f08270;
+    --erro-fundo: #3a1c17;
+    --aviso: #e5b455;
+    --aviso-fundo: #33270f;
+    --codigo-fundo: #0f1217;
+    --hl-chave: #c79bf0;
+    --hl-texto: #8cc6e6;
+    --hl-numero: #f0a0c6;
+    --hl-titulo: #9ab8f5;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Literata Variable", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-fundo: var(--fundo);
+  --color-superficie: var(--superficie);
+  --color-afundado: var(--afundado);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-tinta-3: var(--tinta-3);
+  --color-linha: var(--linha);
+  --color-linha-forte: var(--linha-forte);
+  --color-ok: var(--ok);
+  --color-ok-fundo: var(--ok-fundo);
+  --color-erro: var(--erro);
+  --color-erro-fundo: var(--erro-fundo);
+  --color-aviso: var(--aviso);
+  --color-aviso-fundo: var(--aviso-fundo);
+  --color-codigo: var(--codigo-fundo);
+}
+
+@layer base {
+  html {
+    background: var(--fundo);
+    color: var(--tinta);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--tinta);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--hl-titulo) 30%, transparent);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Botões ---------- */
+@layer components {
+  .botao {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.95rem;
+    border-radius: 6px;
+    font-weight: 550;
+    font-size: 0.925rem;
+    line-height: 1.25;
+    border: 1px solid var(--linha-forte);
+    background: var(--superficie);
+    color: var(--tinta);
+    transition: background-color 120ms, border-color 120ms;
+  }
+  .botao:hover:not(:disabled) {
+    border-color: var(--tinta-2);
+  }
+  .botao:disabled {
+    opacity: 0.5;
+  }
+  .botao-primario {
+    background: var(--tinta);
+    border-color: var(--tinta);
+    color: var(--superficie);
+  }
+  .botao-primario:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--tinta) 85%, var(--fundo));
+  }
+  .botao-ok {
+    background: var(--ok-fundo);
+    border-color: color-mix(in oklab, var(--ok) 45%, transparent);
+    color: var(--ok);
+  }
+  .botao-ok:hover:not(:disabled) {
+    border-color: var(--ok);
+  }
+  .botao-erro {
+    background: var(--erro-fundo);
+    border-color: color-mix(in oklab, var(--erro) 45%, transparent);
+    color: var(--erro);
+  }
+  .botao-erro:hover:not(:disabled) {
+    border-color: var(--erro);
+  }
+  .tecla {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.05rem 0.35rem;
+    border-radius: 4px;
+    border: 1px solid currentColor;
+    opacity: 0.6;
+  }
+}
+
+/* ---------- Texto de estudo (Markdown) ---------- */
+.prosa {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.72;
+  color: var(--tinta);
+  font-variation-settings: "opsz" 14;
+}
+.prosa > * + * {
+  margin-top: 0.9em;
+}
+.prosa h1,
+.prosa h2,
+.prosa h3,
+.prosa h4 {
+  font-family: var(--font-serif);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5rem;
+}
+.prosa h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  margin-top: 0;
+}
+.prosa h2 {
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin-top: 2.1em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--linha);
+}
+.prosa h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 1.7em;
+}
+.prosa h4 {
+  font-size: 1rem;
+  font-weight: 650;
+  margin-top: 1.4em;
+}
+.prosa a {
+  color: var(--hl-titulo);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.prosa strong {
+  font-weight: 650;
+}
+.prosa ul,
+.prosa ol {
+  padding-left: 1.4em;
+}
+.prosa ul {
+  list-style: disc;
+}
+.prosa ol {
+  list-style: decimal;
+}
+.prosa li + li {
+  margin-top: 0.3em;
+}
+.prosa li > ul,
+.prosa li > ol {
+  margin-top: 0.3em;
+}
+.prosa li::marker {
+  color: var(--tinta-3);
+}
+.prosa input[type="checkbox"] {
+  margin-right: 0.45em;
+  accent-color: var(--ok);
+}
+.prosa blockquote {
+  border-left: 3px solid var(--linha-forte);
+  padding-left: 1em;
+  color: var(--tinta-2);
+  font-style: italic;
+}
+.prosa hr {
+  border: 0;
+  border-top: 1px solid var(--linha);
+  margin: 2em 0;
+}
+.prosa :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--codigo-fundo);
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  padding: 0.08em 0.32em;
+}
+.prosa pre {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  background: var(--codigo-fundo);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  padding: 0.95rem 1.1rem;
+  overflow-x: auto;
+  font-variation-settings: normal;
+}
+.prosa pre code {
+  font-family: inherit;
+  background: none;
+}
+.prosa .tabela {
+  overflow-x: auto;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+.prosa table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.prosa th {
+  text-align: left;
+  font-weight: 600;
+  background: var(--afundado);
+}
+.prosa th,
+.prosa td {
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--linha);
+  vertical-align: top;
+}
+.prosa tr:last-child td {
+  border-bottom: 0;
+}
+.prosa-compacta {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.prosa-compacta > * + * {
+  margin-top: 0.65em;
+}
+
+/* ---------- Destaque de sintaxe (highlight.js) ---------- */
+.hljs-comment,
+.hljs-quote {
+  color: var(--tinta-3);
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-literal,
+.hljs-meta .hljs-keyword {
+  color: var(--hl-chave);
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-symbol,
+.hljs-template-variable {
+  color: var(--hl-texto);
+}
+.hljs-number,
+.hljs-variable,
+.hljs-attr,
+.hljs-params {
+  color: var(--hl-numero);
+}
+.hljs-title,
+.hljs-title.class_,
+.hljs-title.function_,
+.hljs-section,
+.hljs-type {
+  color: var(--hl-titulo);
+  font-weight: 600;
+}
+.hljs-meta {
+  color: var(--tinta-2);
+}
+.hljs-addition {
+  color: var(--ok);
+}
+.hljs-deletion {
+  color: var(--erro);
+}
+
+/* ---------- Cartão que vira ---------- */
+.cena {
+  perspective: 1400px;
+}
+.cartao-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cartao-3d.virado {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.face-verso {
+  transform: rotateY(180deg);
+}
+
+@keyframes entra-toast {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.toast {
+  animation: entra-toast 180ms ease-out;
+}
