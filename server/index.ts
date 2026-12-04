@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createServer as createViteServer } from "vite";
 import { carregarAssunto, lerMaterial, listarAssuntos, listarSlugs, slugValido } from "./conteudo";
+import { iniciarEventos } from "./eventos";
 import { ErroAssuntoInexistente, ErroProgressoBloqueado, ErroProgressoInvalido, gravarProgresso } from "./progresso";
 
 const PORTA = 3000;
@@ -12,9 +13,11 @@ async function assuntoExiste(slug: string): Promise<boolean> {
   return slugValido(slug) && (await listarSlugs(RAIZ, true)).includes(slug);
 }
 
-export function criarApi() {
+export function criarApi(eventos?: express.RequestHandler) {
   const api = express.Router();
   api.use(express.json({ limit: "10mb" }));
+
+  if (eventos) api.get("/eventos", eventos);
 
   api.get("/assuntos", async (_req, res) => {
     res.json(await listarAssuntos(RAIZ));
@@ -62,7 +65,7 @@ export function criarApi() {
 
 async function iniciar() {
   const app = express();
-  app.use("/api", criarApi());
+  app.use("/api", criarApi(iniciarEventos(RAIZ)));
 
   const vite = await createViteServer({
     server: { middlewareMode: true },
