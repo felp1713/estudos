@@ -1,5 +1,6 @@
 import { isValidElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
+import { Link } from "react-router";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 
@@ -54,9 +55,15 @@ export function titulosDe(md: string): { nivel: 2 | 3; texto: string; id: string
   return saida;
 }
 
-type Props = { texto: string; compacto?: boolean; className?: string };
+type Props = {
+  texto: string;
+  compacto?: boolean;
+  className?: string;
+  /** Traduz links relativos (ex.: "02-estudo.md") para rotas do app. Devolve null para manter o link. */
+  resolverLink?: (href: string) => string | null;
+};
 
-export default function Markdown({ texto, compacto = false, className = "" }: Props) {
+export default function Markdown({ texto, compacto = false, className = "", resolverLink }: Props) {
   const gerar = criarGeradorAncoras();
   const titulo =
     (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6") =>
@@ -75,6 +82,8 @@ export default function Markdown({ texto, compacto = false, className = "" }: Pr
     ),
     a: ({ href, children }) => {
       const externo = !!href && /^https?:\/\//.test(href);
+      const rota = href && !externo && !href.startsWith("#") ? (resolverLink?.(href) ?? (href.startsWith("/") ? href : null)) : null;
+      if (rota) return <Link to={rota}>{children}</Link>;
       return (
         <a href={href} {...(externo ? { target: "_blank", rel: "noreferrer" } : {})}>
           {children}

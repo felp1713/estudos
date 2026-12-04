@@ -24,6 +24,12 @@ export default function Materiais({ a, ctx, subrota }: PropsAba) {
   }, [a.slug, atual?.id, atual?.arquivo, ctx.versao]);
 
   const titulos = useMemo(() => (md ? titulosDe(md.texto) : []), [md]);
+  // Links entre materiais ("02-estudo.md") viram rotas do app.
+  const resolverLink = (href: string) => {
+    const nome = decodeURIComponent(href.split("#")[0]).replace(/^\.\//, "");
+    const alvo = a.materiais.find((m) => m.arquivo === nome);
+    return alvo ? `/a/${a.slug}/materiais/${alvo.id}` : null;
+  };
 
   if (!atual) {
     if (a.materiais.length > 0) return <Navigate to={`/a/${a.slug}/materiais/${a.materiais[0].id}`} replace />;
@@ -32,7 +38,7 @@ export default function Materiais({ a, ctx, subrota }: PropsAba) {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)_12rem]">
-      <nav aria-label="Materiais" className="lg:sticky lg:top-20 lg:self-start">
+      <nav aria-label="Materiais" className="min-w-0 lg:sticky lg:top-20 lg:self-start">
         <ol className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
           {a.materiais.map((m, i) => (
             <li key={m.id}>
@@ -58,7 +64,7 @@ export default function Materiais({ a, ctx, subrota }: PropsAba) {
           </p>
         )}
         {!erro && md?.id !== atual.id && <p className="text-tinta-3">Carregando…</p>}
-        {!erro && md?.id === atual.id && <Markdown texto={md.texto} />}
+        {!erro && md?.id === atual.id && <Markdown texto={md.texto} resolverLink={resolverLink} />}
       </article>
 
       {titulos.length > 1 && md?.id === atual.id && (

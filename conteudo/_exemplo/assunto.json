@@ -1,0 +1,10 @@
+{
+  "titulo": "Exemplo: Git básico",
+  "objetivo": "Molde com todos os tipos de conteúdo. Copie esta pasta para começar um assunto novo. (Assuntos com slug começando em _ não aparecem no Início.)",
+  "nivel": "iniciante",
+  "prazo": "2026-12-31",
+  "tags": ["git", "exemplo"],
+  "materiais": [
+    { "id": "resumo-git", "titulo": "Resumo: os três estados do Git", "arquivo": "01-resumo-git.md" }
+  ]
+}
