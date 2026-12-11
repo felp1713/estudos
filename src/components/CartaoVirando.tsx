@@ -30,19 +30,19 @@ export default function CartaoVirando({
     return () => window.removeEventListener("keydown", tecla);
   }, [atalhoEspaco, onVirar]);
 
-  const face = "face flex min-h-[15rem] flex-col rounded-xl border bg-superficie px-7 py-6 shadow-[0_1px_0_var(--linha)]";
+  const face = "face flex min-h-[15rem] flex-col rounded-xl border bg-superficie px-5 py-5 shadow-[0_1px_0_var(--linha)] sm:px-7 sm:py-6";
   return (
     <div className="cena">
       <div
         role="button"
         tabIndex={0}
         aria-pressed={virado}
-        aria-label={virado ? "Cartão mostrando o verso. Clique para ver a frente." : "Cartão mostrando a frente. Clique para ver o verso."}
+        aria-label={virado ? "Cartão mostrando o verso. Toque ou clique para ver a frente." : "Cartão mostrando a frente. Toque ou clique para ver o verso."}
         onClick={onVirar}
         onKeyDown={(e) => {
           if (e.key === "Enter") onVirar();
         }}
-        className={`cartao-3d cursor-pointer select-text ${virado ? "virado" : ""}`}
+        className={`cartao-3d cursor-pointer touch-manipulation select-text ${virado ? "virado" : ""}`}
       >
         <div className={`${face} border-linha-forte`} aria-hidden={virado}>
           <p className="text-sm text-tinta-3">Frente</p>
@@ -50,7 +50,10 @@ export default function CartaoVirando({
             <Markdown texto={frente} className="text-[1.25rem] leading-snug" />
           </div>
           <p className="text-center text-sm text-tinta-3">
-            Clique ou aperte <span className="tecla">espaço</span> para virar
+            <span className="so-teclado">
+              Clique ou aperte <span className="tecla">espaço</span> para virar
+            </span>
+            <span className="so-toque">Toque no cartão para virar</span>
           </p>
         </div>
         <div className={`${face} face-verso border-tinta-2`} aria-hidden={!virado}>

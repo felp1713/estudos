@@ -30,10 +30,10 @@ export function BotoesAutoavaliacao({ onResponder, ativo }: { onResponder: (acer
 
   return (
     <div className="flex justify-center gap-3">
-      <button type="button" className="botao botao-erro min-w-32 justify-center" disabled={!ativo} onClick={() => onResponder(false)}>
+      <button type="button" className="botao botao-erro flex-1 justify-center sm:min-w-32 sm:flex-none" disabled={!ativo} onClick={() => onResponder(false)}>
         <X size={16} aria-hidden /> Errei <span className="tecla">1</span>
       </button>
-      <button type="button" className="botao botao-ok min-w-32 justify-center" disabled={!ativo} onClick={() => onResponder(true)}>
+      <button type="button" className="botao botao-ok flex-1 justify-center sm:min-w-32 sm:flex-none" disabled={!ativo} onClick={() => onResponder(true)}>
         <Check size={16} aria-hidden /> Acertei <span className="tecla">2</span>
       </button>
     </div>
@@ -84,14 +84,14 @@ export default function Cartoes({ a, ctx }: PropsAba) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:mb-6">
         {modulosUsados.length > 0 ? (
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-w-0 max-w-full items-center gap-2 text-sm">
             <span className="text-tinta-2">Módulo</span>
             <select
               value={filtro}
               onChange={(e) => setFiltro(e.target.value)}
-              className="rounded-md border border-linha-forte bg-superficie px-2.5 py-1.5 text-sm"
+              className="alvo-toque min-w-0 max-w-full rounded-md border border-linha-forte bg-superficie px-2.5 py-1.5 text-base sm:max-w-xs sm:text-sm"
             >
               <option value="">Todos ({cartoes.length})</option>
               {modulosUsados.map((m) => (
@@ -110,7 +110,7 @@ export default function Cartoes({ a, ctx }: PropsAba) {
               {Math.min(indice + 1, ordem.length)} de {ordem.length}
             </span>
           )}
-          <button type="button" onClick={reiniciar} className="inline-flex items-center gap-1.5 text-tinta-2 hover:text-tinta">
+          <button type="button" onClick={reiniciar} className="alvo-toque -mr-2 inline-flex items-center gap-1.5 rounded-md px-2 text-tinta-2 hover:text-tinta">
             <Shuffle size={14} aria-hidden /> Embaralhar
           </button>
         </div>
@@ -119,7 +119,7 @@ export default function Cartoes({ a, ctx }: PropsAba) {
       {ordem.length === 0 && <p className="text-tinta-2">Nenhum cartão neste filtro.</p>}
 
       {terminou && (
-        <div className="rounded-xl border border-linha bg-superficie px-7 py-8 text-center">
+        <div className="rounded-xl border border-linha bg-superficie px-5 py-7 text-center sm:px-7 sm:py-8">
           <h3 className="font-serif text-2xl font-semibold">Rodada de cartões concluída</h3>
           <p className="mt-2 text-tinta-2">
             <span className="font-medium text-ok">{plural(placar.acertos, "acerto", "acertos")}</span>

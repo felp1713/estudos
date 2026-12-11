@@ -87,6 +87,11 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
   body {
     min-height: 100dvh;
   }
@@ -171,6 +176,65 @@
   }
 }
 
+/*
+  Telas de toque: alvos de pelo menos 44px e nada de dicas de teclado.
+  `.so-toque` / `.so-teclado` trocam textos como "Clique ou aperte espaço" por "Toque".
+*/
+.so-toque {
+  display: none;
+}
+@layer components {
+  @media (hover: none) and (pointer: coarse) {
+    .botao {
+      min-height: 2.75rem;
+      padding-inline: 1.1rem;
+    }
+    .alvo-toque {
+      min-height: 2.75rem;
+    }
+  }
+}
+@media (hover: none) and (pointer: coarse) {
+  .tecla,
+  .so-teclado {
+    display: none;
+  }
+  .so-toque {
+    display: revert;
+  }
+}
+
+/* Barra de abas no rodapé (celular). Some no md, onde as abas voltam para o topo. */
+.barra-inferior {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (max-width: 767.98px) {
+  body:has(.barra-inferior) .area-toasts {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Gaveta do índice dos materiais (abaixo de lg). */
+html:has(dialog.gaveta[open]) {
+  overflow: hidden;
+}
+.gaveta[open] {
+  animation: sobe-gaveta 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes sobe-gaveta {
+  from {
+    transform: translateY(100%);
+  }
+}
+.gaveta::backdrop {
+  animation: entra-fundo 220ms ease-out;
+}
+@keyframes entra-fundo {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ---------- Texto de estudo (Markdown) ---------- */
 .prosa {
   font-family: var(--font-serif);
@@ -182,6 +246,10 @@
 .prosa > * + * {
   margin-top: 0.9em;
 }
+/* Palavras longas (URLs, caminhos) quebram em vez de empurrar a página para o lado. */
+.prosa :where(p, li, td, th, blockquote, a) {
+  overflow-wrap: anywhere;
+}
 .prosa h1,
 .prosa h2,
 .prosa h3,
@@ -190,6 +258,12 @@
   line-height: 1.25;
   letter-spacing: -0.01em;
   scroll-margin-top: 5rem;
+}
+/* Abaixo de lg há a barra do índice grudada sob o cabeçalho. */
+@media (max-width: 1023.98px) {
+  .prosa :is(h1, h2, h3, h4) {
+    scroll-margin-top: 8rem;
+  }
 }
 .prosa h1 {
   font-size: 2rem;
@@ -299,12 +373,34 @@
 }
 .prosa th,
 .prosa td {
+  overflow-wrap: normal;
   padding: 0.55rem 0.8rem;
   border-bottom: 1px solid var(--linha);
   vertical-align: top;
 }
 .prosa tr:last-child td {
   border-bottom: 0;
+}
+@media (max-width: 639.98px) {
+  .prosa {
+    font-size: 1.025rem;
+    line-height: 1.68;
+  }
+  .prosa h1 {
+    font-size: 1.65rem;
+  }
+  .prosa h2 {
+    font-size: 1.3rem;
+  }
+  .prosa pre {
+    font-size: 0.8rem;
+    padding: 0.8rem 0.9rem;
+  }
+  /* Colunas não se espremem: a tabela rola de lado dentro da própria caixa. */
+  .prosa th,
+  .prosa td {
+    min-width: 7.5rem;
+  }
 }
 .prosa-compacta {
   font-size: 1rem;

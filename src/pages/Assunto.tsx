@@ -1,5 +1,5 @@
 import { Link, Navigate, NavLink, useParams } from "react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen, CalendarClock, Layers, ListChecks, Route, SquareCode, type LucideIcon } from "lucide-react";
 import { useAssunto, type ContextoAssunto } from "../api";
 import { idsRevisaveis, percentualTrilha, type AssuntoCarregado } from "../../shared/api";
 import { hojeLocal, itensVencidos } from "../../shared/revisao";
@@ -23,6 +23,16 @@ export const ABAS = [
   { id: "desafios", rotulo: "Desafios" },
   { id: "revisao", rotulo: "Revisão" },
 ] as const;
+
+/** Ícones da barra de abas do celular (no desktop as abas são só texto). */
+const ICONES: Record<(typeof ABAS)[number]["id"], LucideIcon> = {
+  trilha: Route,
+  materiais: BookOpen,
+  quiz: ListChecks,
+  cartoes: Layers,
+  desafios: SquareCode,
+  revisao: CalendarClock,
+};
 export type IdAba = (typeof ABAS)[number]["id"];
 
 export function abasDisponiveis(a: AssuntoCarregado): IdAba[] {
@@ -39,6 +49,51 @@ export function abasDisponiveis(a: AssuntoCarregado): IdAba[] {
   return ABAS.map((x) => x.id).filter((id) => tem[id]);
 }
 
+function vencidosHoje(a: AssuntoCarregado): number {
+  return itensVencidos(a.progresso.revisao, idsRevisaveis(a), hojeLocal()).length;
+}
+
+/** Abas do assunto no rodapé, ao alcance do polegar. Só no celular. */
+function BarraInferior({ slug, abas, aba, vencidos }: { slug: string; abas: IdAba[]; aba?: IdAba; vencidos: number }) {
+  return (
+    <nav
+      aria-label="Seções do assunto"
+      className="barra-inferior fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-fundo/95 backdrop-blur md:hidden"
+    >
+      <ul className="mx-auto flex max-w-lg">
+        {ABAS.filter((x) => abas.includes(x.id)).map((x) => {
+          const Icone = ICONES[x.id];
+          const atual = aba === x.id;
+          const badge = x.id === "revisao" && vencidos > 0;
+          return (
+            <li key={x.id} className="min-w-0 flex-1">
+              <NavLink
+                to={`/a/${slug}/${x.id}`}
+                aria-current={atual ? "page" : undefined}
+                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-medium leading-none ${
+                  atual ? "text-tinta" : "text-tinta-3"
+                }`}
+              >
+                {atual && <span aria-hidden className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-tinta" />}
+                <span className="relative">
+                  <Icone size={22} strokeWidth={atual ? 2.25 : 1.75} aria-hidden />
+                  {badge && (
+                    <span className="absolute -right-2.5 -top-1.5 min-w-[1.1rem] rounded-full bg-aviso px-1 text-center text-[0.65rem] font-semibold leading-[1.1rem] text-superficie tabular-nums">
+                      {vencidos}
+                    </span>
+                  )}
+                </span>
+                <span className="max-w-full truncate px-0.5">{x.rotulo}</span>
+                {badge && <span className="sr-only">, {plural(vencidos, "vencida", "vencidas")}</span>}
+              </NavLink>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 function PainelHoje({ a, slug }: { a: AssuntoCarregado; slug: string }) {
   const hoje = hojeLocal();
   const validos = idsRevisaveis(a);
@@ -47,7 +102,7 @@ function PainelHoje({ a, slug }: { a: AssuntoCarregado; slug: string }) {
 
   if (vencidos > 0) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-aviso/30 bg-aviso-fundo px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-aviso/30 bg-aviso-fundo px-4 py-3 sm:px-5 sm:py-3.5">
         <p className="text-aviso">
           <span className="font-semibold">Hoje:</span> {plural(vencidos, "revisão vencida", "revisões vencidas")}
         </p>
@@ -63,7 +118,7 @@ function PainelHoje({ a, slug }: { a: AssuntoCarregado; slug: string }) {
     .map(([, e]) => e.proxima)
     .sort();
   return (
-    <div className="rounded-lg border border-linha px-5 py-3.5 text-tinta-2">
+    <div className="rounded-lg border border-linha px-4 py-3 text-tinta-2 sm:px-5 sm:py-3.5">
       <span className="font-semibold text-tinta">Hoje:</span> nada para revisar.
       {futuras[0] && <> Próxima revisão {quandoRelativo(hoje, futuras[0])}.</>}
     </div>
@@ -76,12 +131,12 @@ function Cabecalho({ a }: { a: AssuntoCarregado }) {
   const faltam = prazo ? diasEntre(hoje, prazo) : null;
   const pct = percentualTrilha(a);
   return (
-    <header className="flex items-start gap-6">
+    <header className="flex items-start gap-4 sm:gap-6">
       <div className="min-w-0 flex-1">
-        <h1 className="font-serif text-[2.1rem] font-semibold leading-[1.15] tracking-tight sm:text-[2.5rem]">
+        <h1 className="font-serif text-[1.85rem] font-semibold leading-[1.15] tracking-tight [overflow-wrap:anywhere] sm:text-[2.5rem]">
           {a.assunto?.titulo ?? a.slug}
         </h1>
-        {a.assunto?.objetivo && <p className="mt-3 max-w-[65ch] text-[1.05rem] leading-relaxed text-tinta-2">{a.assunto.objetivo}</p>}
+        {a.assunto?.objetivo && <p className="mt-3 max-w-[65ch] leading-relaxed text-tinta-2 sm:text-[1.05rem]">{a.assunto.objetivo}</p>}
         {(prazo || a.assunto?.nivel) && (
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-tinta-2">
             {prazo && (
@@ -95,7 +150,16 @@ function Cabecalho({ a }: { a: AssuntoCarregado }) {
           </p>
         )}
       </div>
-      {a.trilha && <AnelProgresso valor={pct} tamanho={72} rotulo={`Trilha ${pct}% concluída`} />}
+      {a.trilha && (
+        <>
+          <span className="sm:hidden">
+            <AnelProgresso valor={pct} tamanho={56} rotulo={`Trilha ${pct}% concluída`} />
+          </span>
+          <span className="hidden sm:inline-grid">
+            <AnelProgresso valor={pct} tamanho={72} rotulo={`Trilha ${pct}% concluída`} />
+          </span>
+        </>
+      )}
     </header>
   );
 }
@@ -139,7 +203,7 @@ export default function Assunto() {
         </p>
       ) : (
         <>
-          <nav aria-label="Seções do assunto" className="-mx-5 overflow-x-auto overflow-y-hidden border-b border-linha px-5">
+          <nav aria-label="Seções do assunto" className="-mx-5 hidden overflow-x-auto overflow-y-hidden border-b border-linha px-5 md:block">
             <ul className="flex gap-1">
               {ABAS.filter((x) => abas.includes(x.id)).map((x) => (
                 <li key={x.id}>
@@ -160,7 +224,8 @@ export default function Assunto() {
               ))}
             </ul>
           </nav>
-          <section className="pt-2">
+          <BarraInferior slug={slug} abas={abas} aba={aba} vencidos={vencidosHoje(a)} />
+          <section className="pb-20 md:pb-0 md:pt-2">
             {aba === "trilha" && <Trilha {...props} />}
             {aba === "materiais" && <Materiais {...props} />}
             {aba === "quiz" && <Quiz {...props} />}

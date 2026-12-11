@@ -90,7 +90,7 @@ function ItemModulo({
   const tempo = duracao(m.duracaoMin);
   const rotuloDia = m.dia !== undefined ? `Dia ${m.dia}` : `Módulo ${indice + 1}`;
   return (
-    <li className="relative grid scroll-mt-20 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4" id={`modulo-${m.id}`}>
+    <li className="relative grid scroll-mt-20 grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 sm:gap-x-4" id={`modulo-${m.id}`}>
       {/* Espinha da linha do tempo */}
       {!ultimo && (
         <span aria-hidden className={`absolute left-[1.25rem] top-10 bottom-0 w-px -translate-x-1/2 ${feito ? "bg-ok" : "bg-linha-forte"}`} />
@@ -122,7 +122,7 @@ function ItemModulo({
                 </span>
               )}
             </p>
-            <h3 className="mt-1 font-serif text-xl font-semibold leading-snug group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
+            <h3 className="mt-1 font-serif text-lg font-semibold leading-snug sm:text-xl group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
               {m.titulo}
             </h3>
             <p className="mt-1 max-w-[65ch] text-tinta-2">{m.resultado}</p>
@@ -135,7 +135,10 @@ function ItemModulo({
         </button>
 
         {aberto && (
-          <div id={`conteudo-${m.id}`} className="mt-4 max-w-[72ch] space-y-6 rounded-lg border border-linha bg-superficie px-5 py-4">
+          <div
+            id={`conteudo-${m.id}`}
+            className="relative z-10 -ml-[3.25rem] mt-4 max-w-[72ch] space-y-6 rounded-lg border border-linha bg-superficie px-4 py-4 sm:ml-0 sm:px-5"
+          >
             {m.licoes && m.licoes.length > 0 && (
               <section>
                 <h4 className="text-sm font-semibold">Lições</h4>
@@ -159,7 +162,11 @@ function ItemModulo({
               </section>
             )}
             <div className="flex justify-end border-t border-linha pt-4">
-              <button type="button" onClick={onConcluir} className={feito ? "botao" : "botao botao-ok"}>
+              <button
+                type="button"
+                onClick={onConcluir}
+                className={`${feito ? "botao" : "botao botao-ok"} w-full justify-center sm:w-auto`}
+              >
                 {feito ? (
                   "Reabrir módulo"
                 ) : (

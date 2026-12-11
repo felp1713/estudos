@@ -14,7 +14,7 @@ type Jogo = { quizId: string; indice: number; respostas: Respostas; terminado: b
 /** Bloco de resposta esperada + explicação, usado no quiz e na revisão. */
 export function Gabarito({ q, mostrarResposta = true }: { q: Questao; mostrarResposta?: boolean }) {
   return (
-    <div className="space-y-4 rounded-lg border border-linha bg-afundado/60 px-5 py-4">
+    <div className="space-y-4 rounded-lg border border-linha bg-afundado/60 px-4 py-4 sm:px-5">
       {mostrarResposta && (
         <div>
           <p className="mb-1.5 text-sm font-semibold">Resposta esperada</p>
@@ -126,7 +126,7 @@ function ListaRodadas({ a, onComecar }: PropsAba & { onComecar: (id: string) => 
               <div className="mt-3">
                 <button
                   type="button"
-                  className="text-sm text-tinta-2 underline decoration-linha-forte underline-offset-4 hover:text-tinta"
+                  className="alvo-toque text-sm text-tinta-2 underline decoration-linha-forte underline-offset-4 hover:text-tinta"
                   aria-expanded={historicoAberto === id}
                   onClick={() => setHistoricoAberto(historicoAberto === id ? null : id)}
                 >
@@ -137,7 +137,7 @@ function ListaRodadas({ a, onComecar }: PropsAba & { onComecar: (id: string) => 
                     {[...tentativas].reverse().map((t, i) => {
                       const rr = resumoTentativa(t.respostas);
                       return (
-                        <li key={i} className="flex gap-4 tabular-nums">
+                        <li key={i} className="flex flex-wrap gap-x-4 tabular-nums">
                           <span className="w-32 text-tinta-2">{dataHora(t.em)}</span>
                           <span>
                             {rr.acertos} de {rr.total}
@@ -163,7 +163,7 @@ function Resumo({ a, quiz, respostas, onRefazer, onVoltar }: PropsAba & { quiz: 
   return (
     <div className="max-w-3xl">
       <p className="text-sm text-tinta-2">{quiz.titulo}</p>
-      <h3 className="mt-1 font-serif text-3xl font-semibold">
+      <h3 className="mt-1 font-serif text-[1.75rem] font-semibold sm:text-3xl">
         {r.acertos} de {r.total} certas
       </h3>
       {r.erradas.length === 0 ? (
@@ -199,7 +199,7 @@ function Resumo({ a, quiz, respostas, onRefazer, onVoltar }: PropsAba & { quiz: 
           </ul>
         </>
       )}
-      <div className="mt-8 flex gap-3">
+      <div className="mt-8 flex flex-wrap gap-3">
         <button type="button" className="botao botao-primario" onClick={onRefazer}>
           Refazer rodada
         </button>
@@ -292,7 +292,7 @@ function Pergunta({
                 disabled={revelada}
                 rows={5}
                 placeholder="Escreva com suas palavras antes de ver a resposta."
-                className="w-full rounded-lg border border-linha-forte bg-superficie px-4 py-3 font-mono text-sm leading-relaxed outline-none focus:border-tinta disabled:opacity-80"
+                className="w-full rounded-lg border border-linha-forte bg-superficie px-4 py-3 font-mono text-base leading-relaxed outline-none focus:border-tinta disabled:opacity-80 sm:text-sm"
               />
             </label>
             {!revelada ? (
@@ -304,11 +304,11 @@ function Pergunta({
                 <Gabarito q={q} />
                 {avaliada === null ? (
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-sm text-tinta-2">Como foi?</span>
-                    <button type="button" className="botao botao-erro" onClick={() => avaliar(false)}>
+                    <span className="w-full text-sm text-tinta-2 sm:w-auto">Como foi?</span>
+                    <button type="button" className="botao botao-erro flex-1 justify-center sm:flex-none" onClick={() => avaliar(false)}>
                       <X size={16} aria-hidden /> Errei
                     </button>
-                    <button type="button" className="botao botao-ok" onClick={() => avaliar(true)}>
+                    <button type="button" className="botao botao-ok flex-1 justify-center sm:flex-none" onClick={() => avaliar(true)}>
                       <Check size={16} aria-hidden /> Acertei
                     </button>
                   </div>
@@ -324,7 +324,7 @@ function Pergunta({
 
         {respondida && (
           <div className="flex justify-end border-t border-linha pt-5">
-            <button type="button" className="botao botao-primario" onClick={onProxima} autoFocus>
+            <button type="button" className="botao botao-primario w-full justify-center sm:w-auto" onClick={onProxima} autoFocus>
               {ultima ? "Ver resultado" : "Próxima questão"}
             </button>
           </div>
@@ -375,9 +375,9 @@ export default function Quiz(props: PropsAba) {
 
   return (
     <div>
-      <div className="mb-6 flex max-w-3xl items-center justify-between gap-4">
-        <h3 className="font-serif text-lg font-semibold">{quiz.titulo}</h3>
-        <button type="button" className="text-sm text-tinta-2 hover:text-tinta" onClick={() => setJogo(null)}>
+      <div className="mb-5 flex max-w-3xl items-center justify-between gap-4 sm:mb-6">
+        <h3 className="min-w-0 font-serif text-lg font-semibold leading-snug">{quiz.titulo}</h3>
+        <button type="button" className="alvo-toque -mr-2 shrink-0 rounded-md px-2 text-sm text-tinta-2 hover:text-tinta" onClick={() => setJogo(null)}>
           Sair da rodada
         </button>
       </div>

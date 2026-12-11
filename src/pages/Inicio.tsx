@@ -9,7 +9,7 @@ export default function Inicio() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="font-serif text-[2.4rem] font-semibold leading-tight tracking-tight">Assuntos</h1>
+      <h1 className="font-serif text-[2rem] font-semibold leading-tight tracking-tight sm:text-[2.4rem]">Assuntos</h1>
       <p className="mt-2 text-tinta-2">Escolha por onde continuar.</p>
 
       {erro && (
@@ -36,7 +36,7 @@ export default function Inicio() {
             <li key={a.slug}>
               <Link
                 to={`/a/${a.slug}`}
-                className="group -mx-3 flex items-center gap-5 rounded-lg px-3 py-5 hover:bg-superficie"
+                className="group -mx-3 flex items-center gap-4 rounded-lg px-3 py-5 hover:bg-superficie sm:gap-5"
               >
                 <div className="min-w-0 flex-1">
                   <h2 className="font-serif text-xl font-semibold leading-snug group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
