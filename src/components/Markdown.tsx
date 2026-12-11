@@ -65,9 +65,20 @@ type Props = {
 
 export default function Markdown({ texto, compacto = false, className = "", resolverLink }: Props) {
   const gerar = criarGeradorAncoras();
+  // O mesmo título pode renderizar mais de uma vez (StrictMode): guarda o id pela posição no texto
+  // para não virar "secao-2" e descasar do índice "Nesta página".
+  const porPosicao = new Map<number, string>();
   const titulo =
     (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6") =>
-    ({ children }: { children?: ReactNode }) => <Tag id={gerar(textoDe(children))}>{children}</Tag>;
+    ({ children, node }: { children?: ReactNode; node?: { position?: { start: { offset?: number } } } }) => {
+      const pos = node?.position?.start.offset;
+      let id = pos === undefined ? undefined : porPosicao.get(pos);
+      if (id === undefined) {
+        id = gerar(textoDe(children));
+        if (pos !== undefined) porPosicao.set(pos, id);
+      }
+      return <Tag id={id}>{children}</Tag>;
+    };
   const componentes: Components = {
     h1: titulo("h1"),
     h2: titulo("h2"),
