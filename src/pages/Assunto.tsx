@@ -5,6 +5,7 @@ import { idsRevisaveis, percentualTrilha, type AssuntoCarregado } from "../../sh
 import { hojeLocal, itensVencidos } from "../../shared/revisao";
 import AnelProgresso from "../components/AnelProgresso";
 import AvisoErros from "../components/AvisoErros";
+import { BotaoGlossario, GlossarioProvider } from "../components/Glossario";
 import { dataCurta, diasEntre, plural, quandoRelativo } from "../lib/datas";
 import Materiais from "./Materiais";
 import Trilha from "./Trilha";
@@ -137,8 +138,8 @@ function Cabecalho({ a }: { a: AssuntoCarregado }) {
           {a.assunto?.titulo ?? a.slug}
         </h1>
         {a.assunto?.objetivo && <p className="mt-3 max-w-[65ch] leading-relaxed text-tinta-2 sm:text-[1.05rem]">{a.assunto.objetivo}</p>}
-        {(prazo || a.assunto?.nivel) && (
-          <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-tinta-2">
+        {(prazo || a.assunto?.nivel || (a.glossario?.length ?? 0) > 0) && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-tinta-2">
             {prazo && (
               <span>
                 Prazo <span className="font-medium text-tinta">{dataCurta(prazo)}</span>
@@ -147,7 +148,8 @@ function Cabecalho({ a }: { a: AssuntoCarregado }) {
               </span>
             )}
             {a.assunto?.nivel && <span>Nível {a.assunto.nivel}</span>}
-          </p>
+            <BotaoGlossario termos={a.glossario} />
+          </div>
         )}
       </div>
       {a.trilha && (
@@ -192,49 +194,51 @@ export default function Assunto() {
   const props: PropsAba = { a, ctx, subrota: resto.join("/") || undefined };
 
   return (
-    <div className="space-y-6">
-      <Cabecalho a={a} />
-      <AvisoErros slug={slug} erros={a.erros} progressoBloqueado={a.progressoBloqueado} />
-      <PainelHoje a={a} slug={slug} />
+    <GlossarioProvider termos={a.glossario}>
+      <div className="space-y-6">
+        <Cabecalho a={a} />
+        <AvisoErros slug={slug} erros={a.erros} progressoBloqueado={a.progressoBloqueado} />
+        <PainelHoje a={a} slug={slug} />
 
-      {abas.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-linha-forte px-6 py-8 text-tinta-2">
-          Este assunto ainda não tem trilha, materiais, quiz, cartões nem desafios. Peça ao Claude para criar o conteúdo.
-        </p>
-      ) : (
-        <>
-          <nav aria-label="Seções do assunto" className="-mx-5 hidden overflow-x-auto overflow-y-hidden border-b border-linha px-5 md:block">
-            <ul className="flex gap-1">
-              {ABAS.filter((x) => abas.includes(x.id)).map((x) => (
-                <li key={x.id}>
-                  <NavLink
-                    to={`/a/${slug}/${x.id}`}
-                    className={() =>
-                      `relative block whitespace-nowrap px-3 py-2.5 text-[0.95rem] font-medium transition-colors ${
-                        aba === x.id
-                          ? "text-tinta after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-tinta"
-                          : "text-tinta-2 hover:text-tinta"
-                      }`
-                    }
-                    aria-current={aba === x.id ? "page" : undefined}
-                  >
-                    {x.rotulo}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <BarraInferior slug={slug} abas={abas} aba={aba} vencidos={vencidosHoje(a)} />
-          <section className="pb-20 md:pb-0 md:pt-2">
-            {aba === "trilha" && <Trilha {...props} />}
-            {aba === "materiais" && <Materiais {...props} />}
-            {aba === "quiz" && <Quiz {...props} />}
-            {aba === "cartoes" && <Cartoes {...props} />}
-            {aba === "desafios" && <Desafios {...props} />}
-            {aba === "revisao" && <Revisao {...props} />}
-          </section>
-        </>
-      )}
-    </div>
+        {abas.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-linha-forte px-6 py-8 text-tinta-2">
+            Este assunto ainda não tem trilha, materiais, quiz, cartões nem desafios. Peça ao Claude para criar o conteúdo.
+          </p>
+        ) : (
+          <>
+            <nav aria-label="Seções do assunto" className="-mx-5 hidden overflow-x-auto overflow-y-hidden border-b border-linha px-5 md:block">
+              <ul className="flex gap-1">
+                {ABAS.filter((x) => abas.includes(x.id)).map((x) => (
+                  <li key={x.id}>
+                    <NavLink
+                      to={`/a/${slug}/${x.id}`}
+                      className={() =>
+                        `relative block whitespace-nowrap px-3 py-2.5 text-[0.95rem] font-medium transition-colors ${
+                          aba === x.id
+                            ? "text-tinta after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-tinta"
+                            : "text-tinta-2 hover:text-tinta"
+                        }`
+                      }
+                      aria-current={aba === x.id ? "page" : undefined}
+                    >
+                      {x.rotulo}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <BarraInferior slug={slug} abas={abas} aba={aba} vencidos={vencidosHoje(a)} />
+            <section className="pb-20 md:pb-0 md:pt-2">
+              {aba === "trilha" && <Trilha {...props} />}
+              {aba === "materiais" && <Materiais {...props} />}
+              {aba === "quiz" && <Quiz {...props} />}
+              {aba === "cartoes" && <Cartoes {...props} />}
+              {aba === "desafios" && <Desafios {...props} />}
+              {aba === "revisao" && <Revisao {...props} />}
+            </section>
+          </>
+        )}
+      </div>
+    </GlossarioProvider>
   );
 }

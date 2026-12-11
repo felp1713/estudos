@@ -79,7 +79,7 @@ export function OpcoesMultipla({
                   i + 1
                 )}
               </span>
-              <Markdown texto={op} compacto className="min-w-0 flex-1 [&>*]:mt-0" />
+              <Markdown texto={op} compacto semGlossario className="min-w-0 flex-1 [&>*]:mt-0" />
             </button>
           </li>
         );

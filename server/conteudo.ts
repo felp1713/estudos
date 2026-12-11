@@ -5,6 +5,7 @@ import {
   AssuntoSchema,
   DesafiosSchema,
   FlashcardsSchema,
+  GlossarioSchema,
   ProgressoSchema,
   QuizSchema,
   TrilhaSchema,
@@ -159,6 +160,12 @@ export async function carregarAssunto(raiz: string, slug: string): Promise<Assun
   if (desafios.estado === "ok") {
     checarIds(desafios.dados.desafios, "desafios.json", "desafios", new Map(), erros);
     resultado.desafios = desafios.dados.desafios;
+  }
+
+  const glossario = await lerJson(dir, "glossario.json", GlossarioSchema, erros);
+  if (glossario.estado === "ok") {
+    checarIds(glossario.dados.termos, "glossario.json", "termos", new Map(), erros);
+    resultado.glossario = glossario.dados.termos;
   }
 
   const progresso = await lerJson(dir, "progresso.json", ProgressoSchema, erros);

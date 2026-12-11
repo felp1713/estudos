@@ -1,8 +1,10 @@
-import { isValidElement, type ReactNode } from "react";
+import { isValidElement, useMemo, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { Link } from "react-router";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
+import { remarkGlossario } from "../lib/glossario";
+import { TermoDestacado, useGlossario } from "./Glossario";
 
 /** Texto puro de um nó React (para gerar âncoras dos títulos). */
 export function textoDe(no: ReactNode): string {
@@ -59,11 +61,18 @@ type Props = {
   texto: string;
   compacto?: boolean;
   className?: string;
+  /** Desliga o destaque automático de termos do glossário (ex.: dentro de cartões que viram ou botões). */
+  semGlossario?: boolean;
   /** Traduz links relativos (ex.: "02-estudo.md") para rotas do app. Devolve null para manter o link. */
   resolverLink?: (href: string) => string | null;
 };
 
-export default function Markdown({ texto, compacto = false, className = "", resolverLink }: Props) {
+export default function Markdown({ texto, compacto = false, className = "", semGlossario = false, resolverLink }: Props) {
+  const { compilado } = useGlossario();
+  const pluginsRemark = useMemo(
+    () => (semGlossario || !compilado ? [remarkGfm] : [remarkGfm, remarkGlossario(compilado)]),
+    [semGlossario, compilado],
+  );
   const gerar = criarGeradorAncoras();
   // O mesmo título pode renderizar mais de uma vez (StrictMode): guarda o id pela posição no texto
   // para não virar "secao-2" e descasar do índice "Nesta página".
@@ -101,11 +110,18 @@ export default function Markdown({ texto, compacto = false, className = "", reso
         </a>
       );
     },
+    span: ({ children, ...props }) => {
+      const termoId = (props as Record<string, unknown>)["data-glossario-id"];
+      if (typeof termoId === "string") {
+        return <TermoDestacado id={termoId}>{children}</TermoDestacado>;
+      }
+      return <span {...props}>{children}</span>;
+    },
   };
   return (
     <div className={`prosa ${compacto ? "prosa-compacta" : ""} ${className}`}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={pluginsRemark}
         rehypePlugins={[[rehypeHighlight, { detect: false, ignoreMissing: true }]]}
         components={componentes}
       >

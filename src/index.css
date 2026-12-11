@@ -475,6 +475,32 @@ html:has(dialog.gaveta[open]) {
   transform: rotateY(180deg);
 }
 
+/* ---------- Glossário (destaque inline + card flutuante) ---------- */
+.termo-glossario {
+  cursor: help;
+  border-radius: 3px;
+  padding-inline: 1px;
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: color-mix(in oklab, var(--hl-titulo) 65%, var(--linha-forte));
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3.5px;
+  transition: background-color 120ms, text-decoration-color 120ms;
+}
+.termo-glossario:hover,
+.termo-glossario[data-ativo="sim"] {
+  background: color-mix(in oklab, var(--hl-titulo) 13%, transparent);
+  text-decoration-color: var(--hl-titulo);
+}
+@media (hover: none) and (pointer: coarse) {
+  .termo-glossario {
+    cursor: pointer;
+  }
+}
+.card-glossario {
+  animation: entra-toast 140ms ease-out;
+}
+
 @keyframes entra-toast {
   from {
     opacity: 0;

@@ -1,0 +1,18 @@
+{
+  "termos": [
+    {
+      "id": "ex-g-staging",
+      "termo": "área de preparação",
+      "apelidos": ["staging area", "index"],
+      "categoria": "Git",
+      "definicaoMd": "Espaço intermediário onde o `git add` coloca as mudanças que entrarão no **próximo commit**."
+    },
+    {
+      "id": "ex-g-commit",
+      "termo": "commit",
+      "apelidos": ["commitado", "commits"],
+      "categoria": "Git",
+      "definicaoMd": "Foto permanente do estado preparado do projeto gravada no histórico local do Git."
+    }
+  ]
+}

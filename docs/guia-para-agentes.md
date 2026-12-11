@@ -21,6 +21,7 @@ conteudo/
     quizzes/<id>.json      # opcional: uma rodada por arquivo; <id> = nome do arquivo (ex.: rodada-2)
     flashcards.json        # opcional
     desafios.json          # opcional
+    glossario.json         # opcional: termos destacados nos textos com card explicativo
     treino/                # opcional: arquivos de treino (ex.: desafios.rb) onde o usuário resolve
     progresso.json         # ESCRITO SÓ PELO APP
 ```
@@ -137,6 +138,22 @@ Campos com `?` são opcionais. Todos os `id` são strings únicas dentro do assu
 ```
 
 `dificuldade` é `"facil"`, `"medio"` ou `"dificil"` (sem acento). Arquivos de treino ficam em `conteudo/<slug>/treino/`, e `arquivoLocal` aponta para eles com o caminho do Windows (barras escapadas no JSON). O app não executa código: o usuário resolve no editor e registra status, tempo e notas.
+
+**`glossario.json`**
+
+```json
+{
+  "termos": [{
+    "id": "ex-g-staging",
+    "termo": "área de preparação",
+    "apelidos?": ["staging area", "index"],
+    "categoria?": "Git",
+    "definicaoMd": "Explicação curta e didática (1 a 3 frases)."
+  }]
+}
+```
+
+Todo termo (e seus `apelidos`) é destacado automaticamente nos textos Markdown (materiais, prática/checkpoint da trilha, enunciados/gabaritos do quiz e desafios): passar o mouse abre um card explicativo (clicar fixa; no celular, tocar abre o card). O cabeçalho do assunto também ganha um botão `Glossário (N)` com busca.
 
 ## Como ler o `progresso.json`
 

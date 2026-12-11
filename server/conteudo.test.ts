@@ -125,6 +125,21 @@ test("lerMaterial devolve o markdown ou null", async () => {
   expect(await lerMaterial(raiz, "../fora", "resumo")).toBeNull();
 });
 
+test("id duplicado no glossario.json vira erro", async () => {
+  const raiz = await montarRaiz({
+    ...assuntoCompleto,
+    "rd/glossario.json": {
+      termos: [
+        { id: "t1", termo: "Latência", definicaoMd: "Tempo." },
+        { id: "t1", termo: "Throughput", definicaoMd: "Vazão." },
+      ],
+    },
+  });
+  const a = await carregarAssunto(raiz, "rd");
+  expect(a.erros).toHaveLength(1);
+  expect(a.erros[0]).toMatchObject({ arquivo: "glossario.json", caminho: "termos[1].id" });
+});
+
 test("listarAssuntos ignora _exemplo e calcula percentualTrilha", async () => {
   const raiz = await montarRaiz({
     ...assuntoCompleto,

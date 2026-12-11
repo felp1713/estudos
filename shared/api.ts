@@ -1,4 +1,4 @@
-import type { Assunto, Cartao, Desafio, MaterialRef, Progresso, Quiz, Trilha } from "./schemas";
+import type { Assunto, Cartao, Desafio, MaterialRef, Progresso, Quiz, TermoGlossario, Trilha } from "./schemas";
 
 export type ErroValidacao = { arquivo: string; caminho: string; mensagem: string };
 
@@ -11,6 +11,7 @@ export type AssuntoCarregado = {
   quizzes: Record<string, Quiz>;
   flashcards?: Cartao[];
   desafios?: Desafio[];
+  glossario?: TermoGlossario[];
   progresso: Progresso;
   progressoBloqueado: boolean;
   erros: ErroValidacao[];

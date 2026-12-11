@@ -134,6 +134,16 @@ export const DesafioSchema = z.object({
 });
 export const DesafiosSchema = z.object({ desafios: z.array(DesafioSchema) });
 
+/* ---------- glossario.json ---------- */
+export const TermoGlossarioSchema = z.object({
+  id,
+  termo: texto,
+  apelidos: z.array(texto).optional(),
+  categoria: z.string().optional(),
+  definicaoMd: texto,
+});
+export const GlossarioSchema = z.object({ termos: z.array(TermoGlossarioSchema) });
+
 /* ---------- progresso.json ---------- */
 export const EstadoRevisaoSchema = z.object({
   etapa: z.number().int().min(0),
@@ -176,6 +186,7 @@ export type Quiz = z.infer<typeof QuizSchema>;
 export type Questao = z.infer<typeof QuestaoSchema>;
 export type Cartao = z.infer<typeof CartaoSchema>;
 export type Desafio = z.infer<typeof DesafioSchema>;
+export type TermoGlossario = z.infer<typeof TermoGlossarioSchema>;
 export type Progresso = z.infer<typeof ProgressoSchema>;
 export type StatusDesafio = z.infer<typeof StatusDesafioSchema>;
 export type EstadoRevisao = { etapa: number; proxima: string; historico: { em: string; acertou: boolean }[] };

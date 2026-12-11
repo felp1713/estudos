@@ -47,7 +47,7 @@ export default function CartaoVirando({
         <div className={`${face} border-linha-forte`} aria-hidden={virado}>
           <p className="text-sm text-tinta-3">Frente</p>
           <div className="flex flex-1 items-center justify-center py-4 text-center">
-            <Markdown texto={frente} className="text-[1.25rem] leading-snug" />
+            <Markdown texto={frente} semGlossario className="text-[1.25rem] leading-snug" />
           </div>
           <p className="text-center text-sm text-tinta-3">
             <span className="so-teclado">
@@ -59,7 +59,7 @@ export default function CartaoVirando({
         <div className={`${face} face-verso border-tinta-2`} aria-hidden={!virado}>
           <p className="text-sm text-tinta-3">Verso</p>
           <div className="flex flex-1 items-center py-4">
-            <Markdown texto={verso} compacto className="w-full" />
+            <Markdown texto={verso} compacto semGlossario className="w-full" />
           </div>
         </div>
       </div>
