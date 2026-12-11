@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { Check, ChevronDown, ExternalLink, FileText } from "lucide-react";
+import { Check, ChevronDown, ExternalLink, FileText, Play, X } from "lucide-react";
 import type { Licao, Modulo } from "../../shared/schemas";
 import { hojeLocal } from "../../shared/revisao";
 import Markdown from "../components/Markdown";
@@ -16,8 +16,28 @@ export function duracao(min?: number): string | null {
   return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`;
 }
 
+export function extrairIdYoutube(url?: string): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    if (u.hostname === "youtu.be") {
+      const id = u.pathname.slice(1).split("/")[0];
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    }
+    if (u.hostname === "www.youtube.com" || u.hostname === "youtube.com" || u.hostname === "m.youtube.com") {
+      const id = u.searchParams.get("v");
+      return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function LinhaLicao({ l, slug }: { l: Licao; slug: string }) {
+  const [mostrarVideo, setMostrarVideo] = useState(false);
   const tempo = duracao(l.duracaoMin);
+  const youtubeId = l.material ? null : extrairIdYoutube(l.url);
   const titulo = l.material ? (
     <Link to={`/a/${slug}/materiais/${l.material}`} className="inline-flex items-baseline gap-1.5 font-medium underline decoration-linha-forte underline-offset-4 hover:decoration-tinta">
       <FileText size={14} className="shrink-0 translate-y-0.5 text-tinta-3" aria-hidden />
@@ -34,13 +54,33 @@ function LinhaLicao({ l, slug }: { l: Licao; slug: string }) {
   return (
     <li className="py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <div className="min-w-0">{titulo}</div>
-        {tempo && (
-          <span className="shrink-0 text-sm tabular-nums text-tinta-2">
-            {tempo}
-            {l.estimado && <span className="text-tinta-3" title="Duração estimada"> (est.)</span>}
-          </span>
-        )}
+        <div className="min-w-0 flex-1">{titulo}</div>
+        <div className="flex shrink-0 items-center gap-3">
+          {youtubeId && (
+            <button
+              type="button"
+              onClick={() => setMostrarVideo((v) => !v)}
+              aria-expanded={mostrarVideo}
+              className="alvo-toque inline-flex items-center gap-1 rounded-md border border-linha-forte px-2 py-0.5 text-xs font-medium text-tinta-2 transition-colors hover:border-tinta hover:text-tinta"
+            >
+              {mostrarVideo ? (
+                <>
+                  <X size={12} aria-hidden /> Fechar vídeo
+                </>
+              ) : (
+                <>
+                  <Play size={12} aria-hidden /> Assistir aqui
+                </>
+              )}
+            </button>
+          )}
+          {tempo && (
+            <span className="text-sm tabular-nums text-tinta-2">
+              {tempo}
+              {l.estimado && <span className="text-tinta-3" title="Duração estimada"> (est.)</span>}
+            </span>
+          )}
+        </div>
       </div>
       <p className="mt-0.5 text-sm text-tinta-2">
         {l.fonte}
@@ -61,6 +101,19 @@ function LinhaLicao({ l, slug }: { l: Licao; slug: string }) {
             </div>
           )}
         </dl>
+      )}
+      {youtubeId && mostrarVideo && (
+        <div className="mt-3 overflow-hidden rounded-lg border border-linha bg-fundo">
+          <div className="aspect-video w-full">
+            <iframe
+              className="h-full w-full"
+              src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
+              title={l.titulo}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        </div>
       )}
     </li>
   );
