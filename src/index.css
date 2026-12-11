@@ -497,9 +497,6 @@ html:has(dialog.gaveta[open]) {
     cursor: pointer;
   }
 }
-.card-glossario {
-  animation: entra-toast 140ms ease-out;
-}
 
 @keyframes entra-toast {
   from {

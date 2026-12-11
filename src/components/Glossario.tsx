@@ -21,32 +21,37 @@ type EstadoCard = {
   fixado: boolean;
 };
 
-type ContextoGlossario = {
-  compilado: GlossarioCompilado | null;
-  ativoAncora: HTMLElement | null;
-  fixado: boolean;
+type AcoesGlossario = {
   entrarMouse: (id: string, el: HTMLElement) => void;
   sairMouse: () => void;
   alternarFixado: (id: string, el: HTMLElement) => void;
 };
 
-const GlossarioCtx = createContext<ContextoGlossario>({
-  compilado: null,
-  ativoAncora: null,
-  fixado: false,
+/** Contexto estático: só muda quando a lista de termos do assunto muda (evita re-renderizar o Markdown). */
+const GlossarioCompiladoCtx = createContext<GlossarioCompilado | null>(null);
+
+/** Contexto de ações estáveis (nunca muda de referência). */
+const GlossarioAcoesCtx = createContext<AcoesGlossario>({
   entrarMouse: () => {},
   sairMouse: () => {},
   alternarFixado: () => {},
 });
 
-export function useGlossario() {
-  return useContext(GlossarioCtx);
+/** Contexto apenas do elemento atualmente ativo, para estilizar o termo aberto sem remontar a árvore. */
+const GlossarioAtivoCtx = createContext<HTMLElement | null>(null);
+
+export function useGlossarioCompilado() {
+  return useContext(GlossarioCompiladoCtx);
 }
 
 /** Termo destacado no meio do texto Markdown. */
 export function TermoDestacado({ id, children }: { id: string; children?: ReactNode }) {
-  const { compilado, ativoAncora, entrarMouse, sairMouse, alternarFixado } = useGlossario();
+  const compilado = useContext(GlossarioCompiladoCtx);
+  const { entrarMouse, sairMouse, alternarFixado } = useContext(GlossarioAcoesCtx);
+  const ativoAncora = useContext(GlossarioAtivoCtx);
   const ref = useRef<HTMLSpanElement>(null);
+  const ignorarMouseAte = useRef(0);
+
   const termo = compilado?.porId.get(id);
   if (!termo) return <>{children}</>;
 
@@ -61,11 +66,17 @@ export function TermoDestacado({ id, children }: { id: string; children?: ReactN
       aria-label={`Termo do glossário: ${termo.termo}`}
       data-ativo={abertoAqui ? "sim" : undefined}
       className="termo-glossario"
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse" && ref.current) entrarMouse(id, ref.current);
+      onTouchStart={() => {
+        // Evita que o navegador dispare mouseenter sintético logo após um toque no celular.
+        ignorarMouseAte.current = Date.now() + 600;
       }}
-      onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") sairMouse();
+      onMouseEnter={() => {
+        if (Date.now() < ignorarMouseAte.current) return;
+        if (ref.current) entrarMouse(id, ref.current);
+      }}
+      onMouseLeave={() => {
+        if (Date.now() < ignorarMouseAte.current) return;
+        sairMouse();
       }}
       onClick={(e) => {
         e.stopPropagation();
@@ -101,27 +112,29 @@ function CardFlutuante({
   const recalcular = useCallback(() => {
     const el = estado.ancora;
     const card = cardRef.current;
-    if (!el || !card || !el.isConnected) {
+    if (!el || !card) return;
+    if (!el.isConnected) {
       onFechar();
       return;
     }
     const r = el.getBoundingClientRect();
-    const c = card.getBoundingClientRect();
+    const larguraCard = card.offsetWidth || 352;
+    const alturaCard = card.offsetHeight || 140;
     const margem = 12;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     // No celular há a barra inferior fixa (~68px).
     const margemInferior = vw < 768 ? 80 : 12;
 
-    let left = r.left + r.width / 2 - c.width / 2;
-    left = Math.max(margem, Math.min(left, vw - c.width - margem));
+    let left = r.left + r.width / 2 - larguraCard / 2;
+    left = Math.max(margem, Math.min(left, vw - larguraCard - margem));
 
-    let top = r.top - c.height - 10;
+    let top = r.top - alturaCard - 10;
     if (top < margem) {
       top = r.bottom + 10;
     }
-    if (top + c.height > vh - margemInferior) {
-      top = Math.max(margem, vh - c.height - margemInferior);
+    if (top + alturaCard > vh - margemInferior) {
+      top = Math.max(margem, vh - alturaCard - margemInferior);
     }
 
     setPos({ top, left, pronto: true });
@@ -146,13 +159,13 @@ function CardFlutuante({
       ref={cardRef}
       role="dialog"
       aria-label={`Definição de ${estado.termo.termo}`}
-      style={{ top: `${pos.top}px`, left: `${pos.left}px`, opacity: pos.pronto ? 1 : 0 }}
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") onEntrarCard();
+      style={{
+        top: `${pos.top}px`,
+        left: `${pos.left}px`,
+        visibility: pos.pronto ? "visible" : "hidden",
       }}
-      onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") onSairCard();
-      }}
+      onMouseEnter={onEntrarCard}
+      onMouseLeave={onSairCard}
       className="card-glossario fixed z-50 max-h-[65dvh] w-[22rem] max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-xl border border-linha-forte bg-superficie px-4 py-3.5 text-tinta shadow-xl"
     >
       <div className="flex items-start justify-between gap-2">
@@ -189,6 +202,9 @@ function CardFlutuante({
 
 export function GlossarioProvider({ termos, children }: { termos?: TermoGlossario[]; children: ReactNode }) {
   const compilado = useMemo(() => compilarGlossario(termos), [termos]);
+  const compiladoRef = useRef(compilado);
+  compiladoRef.current = compilado;
+
   const [estado, setEstado] = useState<EstadoCard | null>(null);
   const timerAbrir = useRef<number | null>(null);
   const timerFechar = useRef<number | null>(null);
@@ -231,24 +247,21 @@ export function GlossarioProvider({ termos, children }: { termos?: TermoGlossari
     };
   }, [estado, fechar]);
 
-  const entrarMouse = useCallback(
-    (id: string, el: HTMLElement) => {
-      const termo = compilado?.porId.get(id);
-      if (!termo) return;
-      if (timerFechar.current !== null) {
-        window.clearTimeout(timerFechar.current);
-        timerFechar.current = null;
-      }
-      if (timerAbrir.current !== null) window.clearTimeout(timerAbrir.current);
-      timerAbrir.current = window.setTimeout(() => {
-        setEstado((atual) => {
-          if (atual?.fixado) return atual;
-          return { termo, ancora: el, fixado: false };
-        });
-      }, 75);
-    },
-    [compilado],
-  );
+  const entrarMouse = useCallback((id: string, el: HTMLElement) => {
+    const termo = compiladoRef.current?.porId.get(id);
+    if (!termo) return;
+    if (timerFechar.current !== null) {
+      window.clearTimeout(timerFechar.current);
+      timerFechar.current = null;
+    }
+    if (timerAbrir.current !== null) window.clearTimeout(timerAbrir.current);
+    timerAbrir.current = window.setTimeout(() => {
+      setEstado((atual) => {
+        if (atual?.fixado) return atual;
+        return { termo, ancora: el, fixado: false };
+      });
+    }, 50);
+  }, []);
 
   const sairMouse = useCallback(() => {
     if (timerAbrir.current !== null) {
@@ -258,7 +271,7 @@ export function GlossarioProvider({ termos, children }: { termos?: TermoGlossari
     if (timerFechar.current !== null) window.clearTimeout(timerFechar.current);
     timerFechar.current = window.setTimeout(() => {
       setEstado((atual) => (atual?.fixado ? atual : null));
-    }, 170);
+    }, 180);
   }, []);
 
   const entrarCard = useCallback(() => {
@@ -270,7 +283,7 @@ export function GlossarioProvider({ termos, children }: { termos?: TermoGlossari
 
   const alternarFixado = useCallback(
     (id: string, el: HTMLElement) => {
-      const termo = compilado?.porId.get(id);
+      const termo = compiladoRef.current?.porId.get(id);
       if (!termo) return;
       limparTimers();
       setEstado((atual) => {
@@ -278,26 +291,23 @@ export function GlossarioProvider({ termos, children }: { termos?: TermoGlossari
         return { termo, ancora: el, fixado: true };
       });
     },
-    [compilado, limparTimers],
+    [limparTimers],
   );
 
-  const valor = useMemo<ContextoGlossario>(
-    () => ({
-      compilado,
-      ativoAncora: estado?.ancora ?? null,
-      fixado: estado?.fixado ?? false,
-      entrarMouse,
-      sairMouse,
-      alternarFixado,
-    }),
-    [compilado, estado?.ancora, estado?.fixado, entrarMouse, sairMouse, alternarFixado],
+  const acoes = useMemo<AcoesGlossario>(
+    () => ({ entrarMouse, sairMouse, alternarFixado }),
+    [entrarMouse, sairMouse, alternarFixado],
   );
 
   return (
-    <GlossarioCtx.Provider value={valor}>
-      {children}
-      {estado && <CardFlutuante estado={estado} onEntrarCard={entrarCard} onSairCard={sairMouse} onFechar={fechar} />}
-    </GlossarioCtx.Provider>
+    <GlossarioCompiladoCtx.Provider value={compilado}>
+      <GlossarioAcoesCtx.Provider value={acoes}>
+        <GlossarioAtivoCtx.Provider value={estado?.ancora ?? null}>
+          {children}
+          {estado && <CardFlutuante estado={estado} onEntrarCard={entrarCard} onSairCard={sairMouse} onFechar={fechar} />}
+        </GlossarioAtivoCtx.Provider>
+      </GlossarioAcoesCtx.Provider>
+    </GlossarioCompiladoCtx.Provider>
   );
 }
 

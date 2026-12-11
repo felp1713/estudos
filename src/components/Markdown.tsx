@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import { remarkGlossario } from "../lib/glossario";
-import { TermoDestacado, useGlossario } from "./Glossario";
+import { TermoDestacado, useGlossarioCompilado } from "./Glossario";
 
 /** Texto puro de um nó React (para gerar âncoras dos títulos). */
 export function textoDe(no: ReactNode): string {
@@ -67,8 +67,16 @@ type Props = {
   resolverLink?: (href: string) => string | null;
 };
 
+function SpanMarkdown({ children, ...props }: React.HTMLAttributes<HTMLSpanElement> & { "data-glossario-id"?: string }) {
+  const termoId = props["data-glossario-id"];
+  if (typeof termoId === "string") {
+    return <TermoDestacado id={termoId}>{children}</TermoDestacado>;
+  }
+  return <span {...props}>{children}</span>;
+}
+
 export default function Markdown({ texto, compacto = false, className = "", semGlossario = false, resolverLink }: Props) {
-  const { compilado } = useGlossario();
+  const compilado = useGlossarioCompilado();
   const pluginsRemark = useMemo(
     () => (semGlossario || !compilado ? [remarkGfm] : [remarkGfm, remarkGlossario(compilado)]),
     [semGlossario, compilado],
@@ -110,13 +118,7 @@ export default function Markdown({ texto, compacto = false, className = "", semG
         </a>
       );
     },
-    span: ({ children, ...props }) => {
-      const termoId = (props as Record<string, unknown>)["data-glossario-id"];
-      if (typeof termoId === "string") {
-        return <TermoDestacado id={termoId}>{children}</TermoDestacado>;
-      }
-      return <span {...props}>{children}</span>;
-    },
+    span: SpanMarkdown,
   };
   return (
     <div className={`prosa ${compacto ? "prosa-compacta" : ""} ${className}`}>
