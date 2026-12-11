@@ -86,7 +86,7 @@ function Agenda({ a }: { a: AssuntoCarregado }) {
   const maximo = Math.max(1, ...dias.map((d) => d.quantidade));
   const total = dias.reduce((s, d) => s + d.quantidade, 0);
   return (
-    <section className="mt-14" aria-labelledby="titulo-agenda">
+    <section className="mt-10 sm:mt-14" aria-labelledby="titulo-agenda">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 id="titulo-agenda" className="font-serif text-xl font-semibold">
           Próximos 30 dias
@@ -96,12 +96,13 @@ function Agenda({ a }: { a: AssuntoCarregado }) {
           {INTERVALOS.join(", ")} dias.
         </p>
       </div>
-      <div className="mt-4 overflow-x-auto pb-2">
-        <ol className="grid min-w-[44rem] grid-cols-[repeat(30,minmax(0,1fr))] gap-1">
+      {/* 30 dias em 3 linhas de 10 no celular, 2 de 15 no tablet e uma só no desktop: nada de rolar de lado. */}
+      <div className="mt-4 pb-2">
+        <ol className="grid grid-cols-10 gap-x-1 gap-y-3 sm:grid-cols-15 lg:grid-cols-30">
           {dias.map((d, i) => {
             const ehHoje = i === 0;
             const domingo = diaSemana(d.data) === "dom";
-            const altura = d.quantidade === 0 ? 0 : 12 + (d.quantidade / maximo) * 52;
+            const altura = d.quantidade === 0 ? 0 : 15 + (d.quantidade / maximo) * 85; // % da coluna
             return (
               <li
                 key={d.data}
@@ -111,10 +112,10 @@ function Agenda({ a }: { a: AssuntoCarregado }) {
                 <span className={`text-xs tabular-nums ${d.quantidade ? "font-semibold" : "text-tinta-3"} ${ehHoje && d.quantidade ? "text-aviso" : ""}`}>
                   {d.quantidade || "·"}
                 </span>
-                <div className="flex h-16 w-full items-end justify-center">
+                <div className="flex h-10 w-full items-end justify-center sm:h-16">
                   <div
                     className={`w-3/5 rounded-sm ${ehHoje ? "bg-aviso" : "bg-tinta-2"}`}
-                    style={{ height: altura, opacity: ehHoje ? 1 : 0.75 }}
+                    style={{ height: `${altura}%`, opacity: ehHoje ? 1 : 0.75 }}
                   />
                 </div>
                 <span className={`text-[0.7rem] ${domingo ? "text-tinta-2" : "text-tinta-3"}`}>{ehHoje ? "hoje" : diaSemana(d.data)}</span>
@@ -174,7 +175,7 @@ export default function Revisao({ a, ctx }: PropsAba) {
           )}
         </>
       ) : (
-        <div className="rounded-xl border border-linha bg-superficie px-7 py-8 text-center">
+        <div className="rounded-xl border border-linha bg-superficie px-5 py-7 text-center sm:px-7 sm:py-8">
           <h3 className="font-serif text-2xl font-semibold">Nada para revisar hoje 🎉</h3>
           {placar.acertos + placar.erros > 0 && (
             <p className="mt-2 text-tinta-2">

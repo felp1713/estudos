@@ -120,10 +120,10 @@ function Cronometro({ salvoMin, metaMin, onSomar, onZerar, onIniciar }: { salvoM
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-4 rounded-lg border border-linha bg-superficie px-5 py-4">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-linha bg-superficie px-4 py-3 shadow-[0_4px_12px_-8px_rgb(0_0_0/0.25)] sm:px-5 sm:py-4 md:shadow-none">
       <div>
-        <p className="text-sm text-tinta-2">Tempo</p>
-        <p className={`font-mono text-3xl font-medium tabular-nums ${passou ? "text-aviso" : ""}`} aria-live="off">
+        <p className="text-sm text-tinta-2 max-sm:sr-only">Tempo</p>
+        <p className={`font-mono text-[1.75rem] font-medium leading-tight tabular-nums sm:text-3xl ${passou ? "text-aviso" : ""}`} aria-live="off">
           {relogio(totalMin)}
         </p>
         {metaMin !== undefined && <p className="text-xs text-tinta-3">meta {metaMin} min{passou && ", passou da meta"}</p>}
@@ -139,7 +139,7 @@ function Cronometro({ salvoMin, metaMin, onSomar, onZerar, onIniciar }: { salvoM
           </button>
         )}
         <button type="button" className="botao" onClick={zerar} disabled={totalMin === 0} aria-label="Zerar tempo">
-          <RotateCcw size={16} aria-hidden /> Zerar
+          <RotateCcw size={16} aria-hidden /> <span className="max-sm:hidden">Zerar</span>
         </button>
       </div>
     </div>
@@ -171,26 +171,26 @@ function Detalhe({ a, ctx, d }: PropsAba & { d: Desafio }) {
 
   return (
     <div className="max-w-3xl">
-      <Link to={`/a/${a.slug}/desafios`} className="inline-flex items-center gap-1 text-sm text-tinta-2 hover:text-tinta">
+      <Link to={`/a/${a.slug}/desafios`} className="alvo-toque inline-flex items-center gap-1 text-sm text-tinta-2 hover:text-tinta">
         <ArrowLeft size={14} aria-hidden /> Todos os desafios
       </Link>
-      <h3 className="mt-3 font-serif text-[1.9rem] font-semibold leading-tight">{d.titulo}</h3>
+      <h3 className="mt-2 font-serif text-[1.6rem] font-semibold leading-tight sm:mt-3 sm:text-[1.9rem]">{d.titulo}</h3>
       <p className="mt-1 flex gap-4 text-sm">
         <span className={`font-medium ${dif.classe}`}>{dif.rotulo}</span>
         {d.tempoMin && <span className="text-tinta-2">meta {d.tempoMin} min</span>}
       </p>
 
       <div className="mt-5 flex flex-wrap gap-6">
-        <fieldset>
+        <fieldset className="w-full sm:w-auto">
           <legend className="mb-1.5 text-sm text-tinta-2">Status</legend>
-          <div className="inline-flex rounded-md border border-linha-forte bg-superficie p-0.5">
+          <div className="flex rounded-md border border-linha-forte bg-superficie p-0.5 sm:inline-flex">
             {STATUS.map((s) => (
               <button
                 key={s.id}
                 type="button"
                 aria-pressed={status === s.id}
                 onClick={() => mudar({ status: s.id })}
-                className={`rounded px-3 py-1.5 text-sm font-medium ${status === s.id ? `bg-afundado ${s.classe}` : "text-tinta-2 hover:text-tinta"}`}
+                className={`alvo-toque flex-1 rounded px-3 py-1.5 text-sm font-medium sm:flex-none ${status === s.id ? `bg-afundado ${s.classe}` : "text-tinta-2 hover:text-tinta"}`}
               >
                 {s.rotulo}
               </button>
@@ -199,7 +199,8 @@ function Detalhe({ a, ctx, d }: PropsAba & { d: Desafio }) {
         </fieldset>
       </div>
 
-      <div className="mt-5">
+      {/* No celular o cronômetro gruda sob o cabeçalho enquanto você lê o enunciado. */}
+      <div className="sticky top-16 z-20 mt-5 md:static">
         <Cronometro
           salvoMin={p.tempoMin ?? 0}
           metaMin={d.tempoMin}
@@ -235,16 +236,16 @@ function Detalhe({ a, ctx, d }: PropsAba & { d: Desafio }) {
 
       <div className="mt-6 space-y-3">
         {d.dicaMd && (
-          <details className="group rounded-lg border border-linha bg-superficie px-5 py-3">
-            <summary className="cursor-pointer font-medium">Ver dica</summary>
+          <details className="group rounded-lg border border-linha bg-superficie px-4 py-3 sm:px-5">
+            <summary className="-my-3 cursor-pointer py-3 font-medium">Ver dica</summary>
             <div className="mt-3">
               <Markdown texto={d.dicaMd} compacto />
             </div>
           </details>
         )}
         {d.solucaoMd && (
-          <details className="rounded-lg border border-linha bg-superficie px-5 py-3">
-            <summary className="cursor-pointer font-medium">Ver solução</summary>
+          <details className="rounded-lg border border-linha bg-superficie px-4 py-3 sm:px-5">
+            <summary className="-my-3 cursor-pointer py-3 font-medium">Ver solução</summary>
             <div className="mt-3">
               <Markdown texto={d.solucaoMd} compacto />
             </div>
@@ -267,7 +268,7 @@ function Detalhe({ a, ctx, d }: PropsAba & { d: Desafio }) {
           }}
           rows={6}
           placeholder="O que travou, o que aprendeu, o que fazer diferente. Salva quando você sai do campo."
-          className="w-full rounded-lg border border-linha-forte bg-superficie px-4 py-3 font-mono text-sm leading-relaxed outline-none focus:border-tinta"
+          className="w-full rounded-lg border border-linha-forte bg-superficie px-4 py-3 font-mono text-base leading-relaxed outline-none focus:border-tinta sm:text-sm"
         />
       </section>
     </div>

@@ -12,7 +12,7 @@ export default function AvisoErros({
 }) {
   if (erros.length === 0) return null;
   return (
-    <section role="alert" className="rounded-lg border border-erro/40 bg-erro-fundo px-5 py-4 text-erro">
+    <section role="alert" className="rounded-lg border border-erro/40 bg-erro-fundo px-4 py-4 text-erro [overflow-wrap:anywhere] sm:px-5">
       <h2 className="flex items-center gap-2 font-semibold">
         <TriangleAlert size={18} aria-hidden />
         {erros.length === 1 ? "1 problema no conteúdo" : `${erros.length} problemas no conteúdo`}

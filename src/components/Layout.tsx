@@ -25,7 +25,7 @@ function ToggleTelaAtiva() {
       disabled={!suportado}
       onClick={alternar}
       title={titulo}
-      className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-tinta-2 hover:text-tinta disabled:opacity-50"
+      className="alvo-toque -mr-2 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-tinta-2 hover:text-tinta disabled:opacity-50"
     >
       <Icone size={16} aria-hidden />
       <span className="hidden sm:inline">Manter tela ativa</span>
@@ -49,7 +49,7 @@ function Toasts() {
   const lista = useToasts();
   return (
     <div
-      className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(26rem,calc(100vw-2rem))] flex-col gap-2"
+      className="area-toasts pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(26rem,calc(100vw-2rem))] flex-col gap-2"
       aria-live="polite"
     >
       {lista.map((t) => (
@@ -61,7 +61,12 @@ function Toasts() {
           }`}
         >
           <span className="flex-1">{t.texto}</span>
-          <button type="button" onClick={() => fecharToast(t.id)} aria-label="Fechar aviso" className="opacity-70 hover:opacity-100">
+          <button
+            type="button"
+            onClick={() => fecharToast(t.id)}
+            aria-label="Fechar aviso"
+            className="-m-2 grid size-9 shrink-0 place-items-center opacity-70 hover:opacity-100"
+          >
             <X size={16} />
           </button>
         </div>
@@ -74,14 +79,14 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-40 border-b border-linha bg-fundo/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
-          <Link to="/" className="font-serif text-lg font-semibold tracking-tight">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-5">
+          <Link to="/" className="alvo-toque -ml-1 flex items-center px-1 font-serif text-lg font-semibold tracking-tight">
             Estudos
           </Link>
           <ToggleTelaAtiva />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 pb-24 pt-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-5 sm:pt-8">{children}</main>
       <Toasts />
     </div>
   );
