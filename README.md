@@ -120,6 +120,16 @@ docker compose down           # parar
 - **Porta ocupada?** Use outra: `PORTA=3100 docker compose up -d` (PowerShell: `$env:PORTA=3100; docker compose up -d`) e abra `http://localhost:3100`.
 - **Mudou dependências no `package.json`?** Rode `docker compose up -d --build`.
 
+### Acessar pelo celular (fora de casa)
+
+O app não tem login, então ele **não** deve ser exposto na internet. Para abrir no celular, uso o [Tailscale](https://tailscale.com/), uma rede privada entre os meus aparelhos:
+
+1. Instale o Tailscale no computador e no celular e entre com a mesma conta.
+2. No celular, abra `http://<nome-do-pc>.<sua-tailnet>.ts.net:3000` (o nome aparece em `tailscale status`). O servidor já aceita endereços `.ts.net` e IPs do Tailscale.
+3. Se não abrir, libere a porta no firewall do Windows **só para a faixa do Tailscale** (`100.64.0.0/10`). Com o WSL em modo `mirrored`, pode ser preciso liberar também no firewall do Hyper-V (`New-NetFirewallHyperVRule`).
+
+O computador precisa estar ligado, sem suspender e com o Docker aberto.
+
 ## Como usar com um agente de IA
 
 O fluxo atual usa o **Claude Code** aberto na pasta do projeto. Ao abrir, ele carrega o [`CLAUDE.md`](CLAUDE.md), que traz as regras e aponta para o [guia para agentes](docs/guia-para-agentes.md). Esse guia tem os esquemas, como ler o progresso e receitas passo a passo.

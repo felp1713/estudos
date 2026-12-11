@@ -71,7 +71,9 @@ async function iniciar() {
 
   const vite = await createViteServer({
     // HMR pelo mesmo servidor HTTP (porta 3000), já que só ela é exposta pelo container.
-    server: { middlewareMode: true, hmr: { server: servidor } },
+    // allowedHosts: aceita o nome MagicDNS do Tailscale (<pc>.<tailnet>.ts.net) para abrir no celular.
+    // IPs (inclusive os 100.x do Tailscale) e localhost já são aceitos pelo Vite.
+    server: { middlewareMode: true, hmr: { server: servidor }, allowedHosts: [".ts.net"] },
     appType: "custom",
   });
   app.use(vite.middlewares);
