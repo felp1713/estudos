@@ -5,6 +5,7 @@ import path from "node:path";
 import { createServer as createViteServer } from "vite";
 import { carregarAssunto, lerMaterial, listarAssuntos, listarSlugs, slugValido } from "./conteudo";
 import { iniciarEventos } from "./eventos";
+import { executarCodigo } from "./executor";
 import { ErroAssuntoInexistente, ErroProgressoBloqueado, ErroProgressoInvalido, gravarProgresso } from "./progresso";
 
 const PORTA = 3000;
@@ -54,6 +55,39 @@ export function criarApi(eventos?: express.RequestHandler) {
         console.error(e);
         res.status(500).json({ erro: msg });
       }
+    }
+  });
+
+  api.post("/assuntos/:slug/desafios/:id/executar", async (req, res) => {
+    if (!(await assuntoExiste(req.params.slug))) {
+      res.status(404).json({ erro: "assunto não encontrado" });
+      return;
+    }
+    const codigo = req.body?.codigo;
+    if (typeof codigo !== "string") {
+      res.status(400).json({ erro: 'campo "codigo" obrigatório' });
+      return;
+    }
+    const assunto = await carregarAssunto(RAIZ, req.params.slug);
+    const desafio = assunto.desafios?.find((d) => d.id === req.params.id);
+    if (!desafio) {
+      res.status(404).json({ erro: "desafio não encontrado" });
+      return;
+    }
+    if (!desafio.linguagem || !desafio.testesCodigo) {
+      res.status(400).json({ erro: "este desafio não possui testes executáveis configurados" });
+      return;
+    }
+    try {
+      const resultado = await executarCodigo({
+        linguagem: desafio.linguagem,
+        codigo,
+        testesCodigo: desafio.testesCodigo,
+      });
+      res.json(resultado);
+    } catch (e) {
+      console.error(e);
+      res.status(500).json({ erro: (e as Error).message });
     }
   });
 

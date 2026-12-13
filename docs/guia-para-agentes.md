@@ -132,12 +132,17 @@ Campos com `?` são opcionais. Todos os `id` são strings únicas dentro do assu
     "exemplosMd?": "```bash\n$ git log --oneline\n```",
     "dicaMd?": "Procure a opção de formato curto do `git log`.",
     "solucaoMd?": "```bash\ngit log --oneline\n```",
-    "arquivoLocal?": "C:\\Dev\\estudos\\conteudo\\<slug>\\treino\\arquivo.rb"
+    "arquivoLocal?": "C:\\Dev\\estudos\\conteudo\\<slug>\\treino\\arquivo.rb",
+    "linguagem?": "ruby",
+    "codigoInicial?": "def soma(a, b)\n  # seu código\nend\n",
+    "testesCodigo?": "require \"minitest/autorun\"\nclass SomaTest < Minitest::Test\n  def test_basico\n    assert_equal 5, soma(2, 3)\n  end\nend\n"
   }]
 }
 ```
 
-`dificuldade` é `"facil"`, `"medio"` ou `"dificil"` (sem acento). Arquivos de treino ficam em `conteudo/<slug>/treino/`, e `arquivoLocal` aponta para eles com o caminho do Windows (barras escapadas no JSON). O app não executa código: o usuário resolve no editor e registra status, tempo e notas.
+`dificuldade` é `"facil"`, `"medio"` ou `"dificil"` (sem acento).
+- **IDE integrada (opcional):** quando o desafio define `linguagem` (`"ruby"`, `"javascript"` ou `"typescript"`), `codigoInicial` e `testesCodigo`, o app exibe um editor CodeMirror 6 ao lado do enunciado e executa os testes no container (`Minitest::Test` em Ruby; `test("nome", () => { expect(...).toEqual(...) })` ou `assert` em JS/TS). O rascunho do código é salvo automaticamente em `progresso.json` (`desafios.<id>.codigo`).
+- **Sem IDE:** deixe `linguagem`/`testesCodigo` de fora para desafios conceituais, de linha de comando ou resolvidos no editor local (`arquivoLocal`).
 
 **`glossario.json`**
 

@@ -26,6 +26,21 @@ export type ResumoAssunto = {
   erros: number;
 };
 
+export type CasoTesteResultado = {
+  nome: string;
+  passou: boolean;
+  mensagem?: string;
+};
+
+export type ResultadoExecucao = {
+  status: "ok" | "falha" | "erro" | "timeout";
+  tempoMs: number;
+  stdout: string;
+  stderr: string;
+  erro?: string;
+  testes: CasoTesteResultado[];
+};
+
 /** Todas as chaves de revisão (q:<id> e c:<id>) que existem no conteúdo atual. */
 export function idsRevisaveis(a: AssuntoCarregado): Set<string> {
   const ids = new Set<string>();

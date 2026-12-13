@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { AssuntoCarregado, ResumoAssunto } from "../shared/api";
+import type { AssuntoCarregado, ResultadoExecucao, ResumoAssunto } from "../shared/api";
 import type { Progresso } from "../shared/schemas";
 import { criarSincronizador } from "./lib/sincronizador";
 
@@ -153,4 +153,17 @@ export async function buscarMaterial(slug: string, id: string): Promise<string> 
   const r = await fetch(`/api/assuntos/${encodeURIComponent(slug)}/materiais/${encodeURIComponent(id)}`);
   if (!r.ok) throw new Error("material não encontrado");
   return r.text();
+}
+
+export async function executarDesafio(slug: string, id: string, codigo: string): Promise<ResultadoExecucao> {
+  const r = await fetch(`/api/assuntos/${encodeURIComponent(slug)}/desafios/${encodeURIComponent(id)}/executar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ codigo }),
+  });
+  if (!r.ok) {
+    const corpo = (await r.json().catch(() => ({}))) as { erro?: string };
+    throw new Error(corpo.erro ?? `erro ${r.status}`);
+  }
+  return r.json() as Promise<ResultadoExecucao>;
 }

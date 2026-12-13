@@ -121,17 +121,41 @@ export const CartaoSchema = z.object({
 export const FlashcardsSchema = z.object({ cartoes: z.array(CartaoSchema) });
 
 /* ---------- desafios.json ---------- */
-export const DesafioSchema = z.object({
-  id,
-  titulo: texto,
-  dificuldade: z.enum(["facil", "medio", "dificil"]),
-  tempoMin: z.number().positive().optional(),
-  enunciadoMd: texto,
-  exemplosMd: z.string().optional(),
-  dicaMd: z.string().optional(),
-  solucaoMd: z.string().optional(),
-  arquivoLocal: z.string().optional(),
-});
+export const LinguagemDesafioSchema = z.enum(["ruby", "javascript", "typescript"]);
+
+export const DesafioSchema = z
+  .object({
+    id,
+    titulo: texto,
+    dificuldade: z.enum(["facil", "medio", "dificil"]),
+    tempoMin: z.number().positive().optional(),
+    enunciadoMd: texto,
+    exemplosMd: z.string().optional(),
+    dicaMd: z.string().optional(),
+    solucaoMd: z.string().optional(),
+    arquivoLocal: z.string().optional(),
+    linguagem: LinguagemDesafioSchema.optional(),
+    codigoInicial: z.string().optional(),
+    testesCodigo: z.string().optional(),
+  })
+  .superRefine((d, ctx) => {
+    const temAlgum = d.linguagem !== undefined || d.codigoInicial !== undefined || d.testesCodigo !== undefined;
+    if (!temAlgum) return;
+    if (!d.linguagem) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["linguagem"],
+        message: 'desafio com IDE precisa informar "linguagem" (ruby, javascript ou typescript)',
+      });
+    }
+    if (!d.testesCodigo || d.testesCodigo.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["testesCodigo"],
+        message: 'desafio com IDE precisa informar "testesCodigo" para validar a solução',
+      });
+    }
+  });
 export const DesafiosSchema = z.object({ desafios: z.array(DesafioSchema) });
 
 /* ---------- glossario.json ---------- */
@@ -172,6 +196,7 @@ export const ProgressoSchema = z.object({
       status: StatusDesafioSchema.optional(),
       tempoMin: z.number().min(0).optional(),
       notasMd: z.string().optional(),
+      codigo: z.string().optional(),
     }),
   ),
 });
@@ -185,6 +210,7 @@ export type Licao = z.infer<typeof LicaoSchema>;
 export type Quiz = z.infer<typeof QuizSchema>;
 export type Questao = z.infer<typeof QuestaoSchema>;
 export type Cartao = z.infer<typeof CartaoSchema>;
+export type LinguagemDesafio = z.infer<typeof LinguagemDesafioSchema>;
 export type Desafio = z.infer<typeof DesafioSchema>;
 export type TermoGlossario = z.infer<typeof TermoGlossarioSchema>;
 export type Progresso = z.infer<typeof ProgressoSchema>;
