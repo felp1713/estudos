@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { ArrowLeft, Copy, Pause, Play, RotateCcw } from "lucide-react";
 import type { Desafio, StatusDesafio } from "../../shared/schemas";
 import { mostrarToast } from "../api";
+import IdeDesafio from "../components/IdeDesafio";
 import Markdown from "../components/Markdown";
 import { atualizarDesafio } from "../lib/progresso";
 import type { PropsAba } from "./Assunto";
@@ -44,7 +45,7 @@ function Lista({ a }: PropsAba) {
   return (
     <div>
       <p className="mb-5 text-sm text-tinta-2">
-        {feitos} de {desafios.length} resolvidos. Resolva no seu editor e registre aqui o status, o tempo e as notas.
+        {feitos} de {desafios.length} resolvidos. Resolva direto na IDE do desafio (ou no seu editor) e registre aqui o status, o tempo e as notas.
       </p>
       <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {desafios.map((d, i) => {
@@ -64,8 +65,11 @@ function Lista({ a }: PropsAba) {
                   <span className={`font-medium ${st.classe}`}>{st.rotulo}</span>
                 </div>
                 <h3 className="mt-1 font-serif text-lg font-semibold leading-snug">{d.titulo}</h3>
-                <p className="mt-auto flex gap-4 pt-2 text-sm">
+                <p className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 text-sm">
                   <span className={`font-medium ${dif.classe}`}>{dif.rotulo}</span>
+                  {d.linguagem && (
+                    <span className="rounded bg-afundado px-1.5 py-0.5 font-mono text-xs text-tinta-2">{d.linguagem}</span>
+                  )}
                   {d.tempoMin && <span className="text-tinta-2">meta {d.tempoMin} min</span>}
                   {p?.tempoMin ? <span className="tabular-nums text-tinta-2">gasto {relogio(p.tempoMin)}</span> : null}
                 </p>
@@ -169,50 +173,11 @@ function Detalhe({ a, ctx, d }: PropsAba & { d: Desafio }) {
     }
   };
 
-  return (
-    <div className="max-w-3xl">
-      <Link to={`/a/${a.slug}/desafios`} className="alvo-toque inline-flex items-center gap-1 text-sm text-tinta-2 hover:text-tinta">
-        <ArrowLeft size={14} aria-hidden /> Todos os desafios
-      </Link>
-      <h3 className="mt-2 font-serif text-[1.6rem] font-semibold leading-tight sm:mt-3 sm:text-[1.9rem]">{d.titulo}</h3>
-      <p className="mt-1 flex gap-4 text-sm">
-        <span className={`font-medium ${dif.classe}`}>{dif.rotulo}</span>
-        {d.tempoMin && <span className="text-tinta-2">meta {d.tempoMin} min</span>}
-      </p>
+  const temIde = Boolean(d.linguagem && d.testesCodigo);
 
-      <div className="mt-5 flex flex-wrap gap-6">
-        <fieldset className="w-full sm:w-auto">
-          <legend className="mb-1.5 text-sm text-tinta-2">Status</legend>
-          <div className="flex rounded-md border border-linha-forte bg-superficie p-0.5 sm:inline-flex">
-            {STATUS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                aria-pressed={status === s.id}
-                onClick={() => mudar({ status: s.id })}
-                className={`alvo-toque flex-1 rounded px-3 py-1.5 text-sm font-medium sm:flex-none ${status === s.id ? `bg-afundado ${s.classe}` : "text-tinta-2 hover:text-tinta"}`}
-              >
-                {s.rotulo}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      </div>
-
-      {/* No celular o cronômetro gruda sob o cabeçalho enquanto você lê o enunciado. */}
-      <div className="sticky top-16 z-20 mt-5 md:static">
-        <Cronometro
-          salvoMin={p.tempoMin ?? 0}
-          metaMin={d.tempoMin}
-          onIniciar={() => {
-            if (status === "a-fazer") mudar({ status: "tentando" });
-          }}
-          onSomar={(min) => void ctx.mudar((pp) => atualizarDesafio(pp, d.id, { tempoMin: minutosArredondados((pp.desafios[d.id]?.tempoMin ?? 0) + min) }))}
-          onZerar={() => mudar({ tempoMin: 0 })}
-        />
-      </div>
-
-      <section className="mt-8">
+  const blocoEnunciado = (
+    <>
+      <section className="mt-6 lg:mt-0">
         <Markdown texto={d.enunciadoMd} />
       </section>
       {d.exemplosMd && (
@@ -222,7 +187,7 @@ function Detalhe({ a, ctx, d }: PropsAba & { d: Desafio }) {
         </section>
       )}
 
-      {d.arquivoLocal && (
+      {d.arquivoLocal && !temIde && (
         <section className="mt-6">
           <h4 className="mb-2 font-semibold">Arquivo para resolver</h4>
           <div className="flex items-center gap-2 rounded-lg border border-linha bg-codigo px-3 py-2">
@@ -266,11 +231,75 @@ function Detalhe({ a, ctx, d }: PropsAba & { d: Desafio }) {
             editando.current = false;
             if (notas !== (p.notasMd ?? "")) mudar({ notasMd: notas });
           }}
-          rows={6}
+          rows={5}
           placeholder="O que travou, o que aprendeu, o que fazer diferente. Salva quando você sai do campo."
           className="w-full rounded-lg border border-linha-forte bg-superficie px-4 py-3 font-mono text-base leading-relaxed outline-none focus:border-tinta sm:text-sm"
         />
       </section>
+    </>
+  );
+
+  return (
+    <div className={temIde ? "max-w-6xl" : "max-w-3xl"}>
+      <Link to={`/a/${a.slug}/desafios`} className="alvo-toque inline-flex items-center gap-1 text-sm text-tinta-2 hover:text-tinta">
+        <ArrowLeft size={14} aria-hidden /> Todos os desafios
+      </Link>
+      <h3 className="mt-2 font-serif text-[1.6rem] font-semibold leading-tight sm:mt-3 sm:text-[1.9rem]">{d.titulo}</h3>
+      <p className="mt-1 flex flex-wrap items-center gap-4 text-sm">
+        <span className={`font-medium ${dif.classe}`}>{dif.rotulo}</span>
+        {d.linguagem && <span className="rounded bg-afundado px-2 py-0.5 font-mono text-xs text-tinta-2">{d.linguagem}</span>}
+        {d.tempoMin && <span className="text-tinta-2">meta {d.tempoMin} min</span>}
+      </p>
+
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+        <fieldset className="w-full sm:w-auto">
+          <legend className="mb-1.5 text-sm text-tinta-2">Status</legend>
+          <div className="flex rounded-md border border-linha-forte bg-superficie p-0.5 sm:inline-flex">
+            {STATUS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={status === s.id}
+                onClick={() => mudar({ status: s.id })}
+                className={`alvo-toque flex-1 rounded px-3 py-1.5 text-sm font-medium sm:flex-none ${status === s.id ? `bg-afundado ${s.classe}` : "text-tinta-2 hover:text-tinta"}`}
+              >
+                {s.rotulo}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      {/* No celular o cronômetro gruda sob o cabeçalho enquanto você lê o enunciado. */}
+      <div className="sticky top-16 z-20 mt-5 md:static">
+        <Cronometro
+          salvoMin={p.tempoMin ?? 0}
+          metaMin={d.tempoMin}
+          onIniciar={() => {
+            if (status === "a-fazer") mudar({ status: "tentando" });
+          }}
+          onSomar={(min) => void ctx.mudar((pp) => atualizarDesafio(pp, d.id, { tempoMin: minutosArredondados((pp.desafios[d.id]?.tempoMin ?? 0) + min) }))}
+          onZerar={() => mudar({ tempoMin: 0 })}
+        />
+      </div>
+
+      {temIde ? (
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)]">
+          <div className="min-w-0">{blocoEnunciado}</div>
+          <div className="min-w-0 lg:sticky lg:top-20">
+            <IdeDesafio
+              slug={a.slug}
+              desafio={d}
+              codigoSalvo={p.codigo}
+              statusAtual={status}
+              onSalvarCodigo={(codigo) => mudar({ codigo })}
+              onMudarStatus={(novo) => mudar({ status: novo })}
+            />
+          </div>
+        </div>
+      ) : (
+        blocoEnunciado
+      )}
     </div>
   );
 }

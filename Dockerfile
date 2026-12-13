@@ -1,4 +1,5 @@
 FROM node:24-alpine
+RUN apk add --no-cache ruby ruby-minitest
 WORKDIR /app
 COPY package*.json ./
 RUN npm install

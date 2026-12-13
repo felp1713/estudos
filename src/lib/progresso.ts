@@ -33,7 +33,7 @@ export function alternarModulo(p: Progresso, moduloId: string, hoje: string): Pr
 export function atualizarDesafio(
   p: Progresso,
   desafioId: string,
-  patch: Partial<{ status: StatusDesafio; tempoMin: number; notasMd: string }>,
+  patch: Partial<{ status: StatusDesafio; tempoMin: number; notasMd: string; codigo: string }>,
 ): Progresso {
   return { ...p, desafios: { ...p.desafios, [desafioId]: { ...p.desafios[desafioId], ...patch } } };
 }

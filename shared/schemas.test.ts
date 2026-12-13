@@ -56,3 +56,13 @@ test("dificuldade inválida no desafio", () => {
   expect(DesafiosSchema.safeParse({ desafios: [d] }).success).toBe(false);
   expect(DesafiosSchema.safeParse({ desafios: [{ ...d, dificuldade: "medio" }] }).success).toBe(true);
 });
+
+test("desafio com IDE exige linguagem e testesCodigo juntos", () => {
+  const base = { id: "d1", titulo: "D", dificuldade: "facil" as const, enunciadoMd: "x" };
+  expect(DesafiosSchema.safeParse({ desafios: [{ ...base, linguagem: "ruby" }] }).success).toBe(false);
+  expect(
+    DesafiosSchema.safeParse({
+      desafios: [{ ...base, linguagem: "ruby", codigoInicial: "def f; end", testesCodigo: "assert true" }],
+    }).success,
+  ).toBe(true);
+});
